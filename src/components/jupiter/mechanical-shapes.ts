@@ -1,7 +1,7 @@
 import * as T from "three";
 import { mesh, rod, v, type Finishes, type Point } from "./surfaces";
 
-export type MakeAssembly = (name: string, offset: Point, stage?: 0 | 1 | 2 | 3) => T.Group;
+export type { AssemblyFactory as MakeAssembly } from "./disassembly";
 export const transverse: Point = [0, 0, 1];
 export type Profile = [radius: number, axialDistance: number][];
 

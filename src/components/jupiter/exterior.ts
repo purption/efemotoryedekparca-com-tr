@@ -1,8 +1,8 @@
 import * as T from "three";
 import { mesh, rod, tube, v, type Finishes, type Point } from "./surfaces";
+import type { AssemblyFactory } from "./disassembly";
 
-export type AssemblyStage = 0 | 1 | 2 | 3;
-export type AssemblyFactory = (name: string, offset: Point, stage?: AssemblyStage) => T.Group;
+export type { AssemblyFactory } from "./disassembly";
 export const handed = ([x,y,z]: Point, side: number): Point => [x,y,z*side];
 export const mix = (a: Point,b: Point,t: number): Point => [T.MathUtils.lerp(a[0],b[0],t),T.MathUtils.lerp(a[1],b[1],t),T.MathUtils.lerp(a[2],b[2],t)];
 

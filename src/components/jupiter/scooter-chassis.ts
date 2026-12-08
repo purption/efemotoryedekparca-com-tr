@@ -3,9 +3,11 @@ import { loft, mesh, oval, rod, sidePatch, sidePoint, tube, type Finishes, type 
 import { along, bolt, coil, opening, plate, ring, roundedPlate, transverse, turned, type MakeAssembly } from "./mechanical-shapes";
 import { buildEngine } from "./engine";
 import { buildTransmission } from "./transmission";
+import { buildFrameJoints } from "./frame-joints";
+import { inSystem } from "./disassembly";
 
 function frameAndStands(assembly:MakeAssembly,f:Finishes) {
-  const frame=assembly("Kaynaklı şasi ve motor askıları",[0,.01,0],1);
+  const frame=assembly("Kaynaklı şasi ve motor askıları",[0,0,0],1);
   for(const side of [-1,1]) {
     const lower:Point[]=[[.30,.859,.042],[.34,.637,.067],[.291,.382,.094],[.222,.241,.135],[.098,.216,.151],[-.142,.218,.149],[-.275,.303,.139],[-.375,.415,.121],[-.46,.455,.115]];
     tube(frame,f.darkAlloy,lower.map(([x,y,z])=>[x,y,z*side]),.017,10);
@@ -22,6 +24,7 @@ function frameAndStands(assembly:MakeAssembly,f:Finishes) {
     for(const side of [-1,1])ring(frame,f.darkAlloy,[x,y,side*(w-.011)],transverse,.0131,.015,.006);
   }
   rod(frame,f.darkAlloy,[.342,.594,0],[.253,.957,0],.034,.03,20);
+  buildFrameJoints(frame, f);
   const swing=assembly("Motor askı bağlantı salıncağı",[-.06,.005,.18],2);
   for(const side of [-1,1]){
     tube(swing,f.satin,[[-.318,.382,.097*side],[-.321,.359,.10*side],[-.349,.361,.073*side]],.009);
@@ -44,6 +47,7 @@ function frameAndStands(assembly:MakeAssembly,f:Finishes) {
 }
 
 function fuelAndWiring(assembly:MakeAssembly,f:Finishes) {
+  const electronics = inSystem(assembly, "electrical");
   const tank=assembly("Taban altı yakıt deposu",[.02,-.09,-.37],1);
   mesh(tank,loft("x",[[-.207,.225,.253,.07],[-.176,.20,.271,.126],[-.045,.183,.272,.14],
     [.114,.18,.27,.14],[.206,.193,.268,.128],[.24,.224,.258,.087]],.52),f.darkAlloy);
@@ -61,15 +65,15 @@ function fuelAndWiring(assembly:MakeAssembly,f:Finishes) {
   oval(sender,f.black,[-.107,.22,.042],[.018,.011,.012]);
   const hose=assembly("Pompa ve enjektör besleme hortumu",[-.01,.14,-.24],1);
   tube(hose,f.rubber,[[-.02,.277,0],[-.16,.287,.027],[-.24,.334,.06],[-.274,.397,.056],[-.260,.426,.012]],.004);
-  const battery=assembly("Akü gövdesi ve kutup başları",[.09,.12,.34],1);
+  const battery=electronics("Akü gövdesi ve kutup başları",[.09,.12,.34],1);
   plate(battery,f.satin,[.375,.538,-.035],transverse,roundedPlate(.074,.101,.008),.081,.002);
   for(const s of [-1,1]){
     rod(battery,f.alloy,[.38,.586,s*.025],[.38,.595,s*.025],.005,.005,8);
     ring(battery,s<0?f.black:f.red,[.38,.593,s*.025],[0,1,0],.0022,.007,.004);
   }
-  const strap=assembly("Akü sabitleme kayışı",[.10,.13,.45],3);
+  const strap=electronics("Akü sabitleme kayışı",[.10,.13,.45],3);
   tube(strap,f.rubber,[[.345,.502,.041],[.343,.57,.046],[.352,.594,.038],[.352,.594,-.032],[.344,.568,-.04],[.346,.509,-.037]],.005);
-  const harness=assembly("Ana kablo demeti ve soketleri",[.03,.20,.28],1);
+  const harness=electronics("Ana kablo demeti ve soketleri",[.03,.20,.28],1);
   tube(harness,f.black,[[.264,.964,.023],[.315,.8,.024],[.356,.555,.054],[.301,.376,.11],[.184,.27,.143],[-.12,.265,.147],[-.286,.347,.127],[-.369,.48,.124],[-.61,.667,.14],[-.814,.631,.106]],.0049);
   tube(harness,f.black,[[-.291,.348,.125],[-.313,.41,.101],[-.346,.429,.084]],.003);
   for(const [x,y,z] of [[.35,.566,.045],[-.293,.349,.123],[-.809,.629,.105]]){
@@ -77,10 +81,10 @@ function fuelAndWiring(assembly:MakeAssembly,f:Finishes) {
     connector.position.set(x,y,z);
     rod(harness,f.white,[x-.003,y+.005,z-.004],[x+.004,y+.005,z-.004],.0018,.0018,5);
   }
-  const ecu=assembly("Elektronik motor kontrol ünitesi",[.19,.19,.43],1);
+  const ecu=electronics("Elektronik motor kontrol ünitesi",[.19,.19,.43],1);
   plate(ecu,f.darkAlloy,[.33,.576,.075],transverse,roundedPlate(.057,.038,.004),.012);
   for(let i=0;i<4;i++)rod(ecu,f.alloy,[.31+i*.009,.565,.089],[.31+i*.009,.587,.089],.0021,.0021,6);
-  const coilPack=assembly("Ateşleme bobini ve montaj kulağı",[.015,.30,.28],2);
+  const coilPack=electronics("Ateşleme bobini ve montaj kulağı",[.015,.30,.28],2);
   rod(coilPack,f.satin,[-.342,.424,.071],[-.342,.424,.107],.0125,.0125,16);
   ring(coilPack,f.rotor,[-.340,.44,.076],transverse,.0026,.006,.004);
 }
@@ -191,22 +195,19 @@ function exhaustAndMudguard(assembly:MakeAssembly,f:Finishes) {
     const seat=sidePoint(can,x,y,.0055);
     bolt(screw,f,seat,transverse,.005,.014);
   }
-  const mudguard=assembly("Arka çamurluk ve plaka desteği",[-.22,.10,.04],0);
+  const mudguard=assembly("Arka çamurluk ve plaka desteği",[-.22,.10,.04],0,"body");
   mesh(mudguard,loft("y",[[.335,-.919,-.901,.040],[.361,-.905,-.878,.055],[.403,-.875,-.848,.060],
     [.488,-.838,-.785,.079],[.534,-.814,-.737,.099],[.566,-.760,-.633,.090]],.52),f.black);
 }
 
 export function buildChassis(assembly:MakeAssembly,f:Finishes) {
+  const engine = inSystem(assembly, "engine");
+  const suspension = inSystem(assembly, "runningGear");
   frameAndStands(assembly,f);
   fuelAndWiring(assembly,f);
-  frontFork(assembly,f);
-  rearShock(assembly,f);
-  exhaustAndMudguard(assembly,f);
-  // Clear the body silhouette at full opening. The power unit and transmission then
-  // occupy separate rows, within which individual pieces retain their axial order.
-  function explodedRow(dx:number,dy:number,dz:number): MakeAssembly {
-    return (name,offset,stage) => assembly(name,[offset[0]+dx,offset[1]+dy,offset[2]+dz],stage);
-  }
-  buildEngine(explodedRow(.22,-.43,.09),f);
-  buildTransmission(explodedRow(-.50,-.34,.12),f);
+  frontFork(suspension,f);
+  rearShock(suspension,f);
+  exhaustAndMudguard(engine,f);
+  buildEngine(engine,f);
+  buildTransmission(engine,f);
 }

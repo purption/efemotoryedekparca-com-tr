@@ -149,7 +149,7 @@ function secondaryDrive(assembly:MakeAssembly,f:Finishes) {
   ring(nut,f.alloy,at(clutch,-.165),transverse,.008,.013,.007,6);
 }
 
-function gear(group:T.Group,f:Finishes,center:Point,r:number,teeth:number,width:number) {
+function gear(group:T.Group,f:Finishes,center:Point,r:number,teeth:number,width:number,bore=.0075) {
   const shape=new T.Shape();
   for(let i=0;i<teeth;i++){
     for(const [step,ratio] of [[0,.91],[.19,.91],[.32,1],[.61,1],[.76,.91]]) {
@@ -157,7 +157,7 @@ function gear(group:T.Group,f:Finishes,center:Point,r:number,teeth:number,width:
       if(!i && step===0)shape.moveTo(x,y);else shape.lineTo(x,y);
     }
   }
-  shape.closePath();opening(shape,0,0,.0075);
+  shape.closePath();opening(shape,0,0,bore);
   if(r>.031)for(let i=0;i<5;i++)opening(shape,.022*Math.cos(i*TAU/5),.022*Math.sin(i*TAU/5),.0045);
   plate(group,f.rotor,center,transverse,shape,width,.0003);
 }
@@ -174,9 +174,23 @@ export function buildTransmission(assembly:MakeAssembly,f:Finishes) {
   primaryDrive(assembly,f);
   secondaryDrive(assembly,f);
   const pivot:Point=at(wheelAxis,-.048);
-  const final=assembly("Son aktarım dişlisi ve çıkış mili",[-.48,-.34,.13],2);
-  gear(final,f,pivot,.043,36,.010);
-  rod(final,f.rotor,[pivot[0],pivot[1],-.064],[pivot[0],pivot[1],.053],.009);
+  const final=assembly("Son aktarım çıkış dişlisi",[-.48,-.34,.13],2);
+  gear(final,f,pivot,.043,36,.010,.0104);
+  const outputShaft=assembly("Son aktarım çıkış mili",[-.48,-.34,.28],2);
+  rod(outputShaft,f.rotor,at(wheelAxis,-.064),at(wheelAxis,.053),.009,.009,24);
+  for(let i=0;i<12;i++){
+    const a=i*TAU/12;
+    const flute:Point=[wheelAxis.x+.009*Math.cos(a),wheelAxis.y+.009*Math.sin(a),-.05];
+    rod(outputShaft,f.alloy,flute,[flute[0],flute[1],-.034],.00125,.00125,5);
+  }
+  const thrust=assembly("Son aktarım dayanma pulu",[-.48,-.34,.19],3);
+  ring(thrust,f.rotor,at(wheelAxis,-.0365),transverse,.0092,.0155,.0022);
+  const clip=assembly("Son aktarım mili segmanı",[-.48,-.34,.23],3);
+  const clipShape=new T.Shape();
+  clipShape.absarc(0,0,.0128,.20,TAU-.20,false);
+  clipShape.absarc(0,0,.0090,TAU-.20,.20,true);
+  clipShape.closePath();
+  plate(clip,f.darkAlloy,at(wheelAxis,-.0348),transverse,clipShape,.0012,.00015);
   const idler=assembly("Ara aktarma dişlisi",[-.34,-.36,.09],2);
   gear(idler,f,at(gearPivot,-.048),.020,16,.009);
   gear(idler,f,at(gearPivot,-.059),.033,27,.008);

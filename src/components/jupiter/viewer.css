@@ -19,7 +19,7 @@
   -webkit-user-select: none;
   user-select: none;
 }
-@media (min-width: 761px) and (orientation: landscape), (min-width: 1101px) {
+@media (min-width: 460px) and (orientation: landscape), (min-width: 1101px) {
   .jupiter-viewer:not(:fullscreen):not([data-expanded="true"]) .jupiter-viewer-stage {
     --jupiter-center: .68;
     --jupiter-room: .58;
@@ -65,7 +65,10 @@
 }
 .jupiter-viewer:is(:fullscreen, [data-expanded="true"]) .jupiter-viewer-stage {
   height: 100%; max-height: none; aspect-ratio: auto;
-  background: radial-gradient(ellipse at 51% 50%, #a2abb0 0%, #87939b 43%, #5c6a76 80%, #43515e 100%);
+  background-color: #42505a;
+  background-image: var(--workshop-image, radial-gradient(ellipse at 51% 50%, #a2abb0, #43515e));
+  background-position: center;
+  background-size: cover;
 }
 .jupiter-viewer:is(:fullscreen, [data-expanded="true"]) .jupiter-fullscreen { inset: 1rem 1rem auto auto; }
 @media (max-width: 640px) {

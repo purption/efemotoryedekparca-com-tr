@@ -2,6 +2,7 @@ import * as T from "three";
 import { cover, loft, mesh, oval, rod, tube, v, type Finishes, type Point } from "./surfaces";
 import { fixing, handed, inscription, mix, moulding, wiring, type AssemblyFactory } from "./exterior";
 import { panelPrint } from "./livery";
+import { inSystem } from "./disassembly";
 
 // Paired panel edges share stations at the rubber seal around each light.
 // A lower return on the wings forms the opening above the steered front wheel.
@@ -58,7 +59,7 @@ export function buildFrontBody(assembly:AssemblyFactory,f:Finishes) {
     }
     const lower=backEdge.slice(8).map(p=>handed(p,side));
     tube(wing,f.black,lower,.0028,6);
-    const topMount=assembly(name+" sinyal montaj braketi",[.26,.24,.32*side],1);
+    const topMount=assembly(name+" sinyal montaj braketi",[.26,.24,.32*side],1,"lighting");
     const posts:Point[]=[[.369,.897,.155],[.514,.797,.125],[.598,.655,.085]];
     for(const p of posts) {
       const a=handed(p,side),b:Point=[a[0]-.025,a[1]-.004,a[2]-.012*side];
@@ -68,7 +69,7 @@ export function buildFrontBody(assembly:AssemblyFactory,f:Finishes) {
       const x=shieldCenter[i][0]-.011;
       fixing(assembly,f,name+" ön panel vidası",[x,y,.055*side],[1,.3,0],[.57,i===2?.35:.11,.21*side]);
     }
-    makeSideLamp(assembly,f,side);
+    makeSideLamp(inSystem(assembly, "lighting"),f,side);
   }
 
   const inner=assembly("Ön iç torpido paneli",[.065,.105,-.30],0);
@@ -86,7 +87,7 @@ export function buildFrontBody(assembly:AssemblyFactory,f:Finishes) {
   const cap=assembly("Ön yakıt dolum kapağı",[.09,.17,.30],1);
   const plate=oval(cap,f.satin,[.271,.778,-.1],[.018,.052,.039]);plate.rotation.z=-.27;
   const lid=oval(cap,f.darkAlloy,[.255,.781,-.1],[.012,.035,.027]);lid.rotation.z=-.27;
-  const ignition=assembly("Kontak kilidi göbeği",[.195,.31,-.35],1);
+  const ignition=assembly("Kontak kilidi göbeği",[.195,.31,-.35],1,"electrical");
   rod(ignition,f.darkAlloy,[.277,.859,-.116],[.255,.861,-.116],.018,.018,24);
   rod(ignition,f.alloy,[.256,.861,-.116],[.251,.861,-.116],.011,.011,20);
   tube(ignition,f.black,[[.249,.866,-.119],[.249,.857,-.112]],.0015,5);

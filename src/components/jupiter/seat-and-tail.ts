@@ -2,6 +2,7 @@ import * as T from "three";
 import { cover, facePoint, loft, mesh, oval, rod, skinPatch, storageWell, tube, v, type Finishes, type Point, type Section } from "./surfaces";
 import { fixing, handed, inscription, moulding, wiring, type AssemblyFactory } from "./exterior";
 import { panelPrint } from "./livery";
+import { inSystem } from "./disassembly";
 
 // Profile digitised against the wheel centres in the supplied orange side view.
 // Variables are station, lower seam, top deck and half-width of the cushion.
@@ -19,7 +20,7 @@ const wellProfile: Section[]=[
 ];
 
 export function buildSeatAndTail(assembly:AssemblyFactory,f:Finishes) {
-  const seat=assembly("Sele kılıfı",[-.09,.77,.11],0);
+  const seat=assembly("Sele kılıfı",[-.09,.79,.11],0);
   // Let the broad studio environment shade the upholstery. A small directional
   // source otherwise stamps the mirrors and switchgear onto the nose of the seat.
   f.leather.userData.receiveStudioShadow=false;
@@ -52,10 +53,11 @@ export function buildSeatAndTail(assembly:AssemblyFactory,f:Finishes) {
       }
     }
   }
-  const foam=assembly("Sele süngeri",[-.055,.56,.018],1);
+  const foam=assembly("Sele süngeri",[-.055,.60,.018],1);
   const foamFinish=new T.MeshStandardMaterial({color:0xab9671,roughness:.96,side:T.DoubleSide});
   mesh(foam,loft("x",seatProfile.map(([x,b,t,w])=>[x*.97-.015,b+.009,t-.014,w*.84]),.67),foamFinish);
-  const pan=assembly("Pres sele tabanı",[-.04,.40,-.09],1);
+  // Lift and slide the tray towards the steering column, clear of the bin mouth.
+  const pan=assembly("Pres sele tabanı",[.26,.53,.18],1);
   mesh(pan,loft("x",seatProfile.map(([x,b,,w])=>[x,b-.01,b+.005,w*.9]),.46),f.black);
   for(const s of [-1,1]){
     for(const [x,y,z] of [[-.702,.731,.138],[-.222,.610,.13]]){
@@ -72,7 +74,7 @@ export function buildSeatAndTail(assembly:AssemblyFactory,f:Finishes) {
   const latch=assembly("Sele kilit karşılığı",[-.23,.34,.19],1);
   tube(latch,f.chrome,[[-.69,.742,-.018],[-.69,.722,-.018],[-.69,.716,0],[-.69,.722,.018],[-.69,.742,.018]],.0033);
 
-  const bin=assembly("Sele altı saklama haznesi",[-.11,.24,-.08],1);
+  const bin=assembly("Sele altı saklama haznesi",[-.22,.20,-.13],1);
   mesh(bin,storageWell(wellProfile),f.black);
   const rim=assembly("Bagaj ağız contası",[-.085,.33,-.018],0);
   const rimEdge=wellProfile.map(([x,,t,w]):Point=>[x,t,w*.971]);
@@ -81,19 +83,20 @@ export function buildSeatAndTail(assembly:AssemblyFactory,f:Finishes) {
     const y=b+(t-b)*.19;
     tube(bin,f.satin,[[x,y+.012,-w*.66],[x,y+.002,-w*.35],[x,y,0],[x,y+.002,w*.35],[x,y+.012,w*.66]],.0024,6);
   }
-  const pedestal=assembly("Sele önü iç grenajı",[-.06,.09,-.36],0);
+  const body = inSystem(assembly, "body");
+  const pedestal=body("Sele önü iç grenajı",[-.06,.09,-.36],0);
   const front=mesh(pedestal,loft("y",[
     [.319,-.176,-.053,.104],[.343,-.19,-.035,.134],[.433,-.218,-.045,.149],
     [.506,-.241,-.05,.148],[.569,-.255,-.033,.152],[.608,-.259,-.017,.149],
     [.622,-.262,-.029,.133],
   ],.61),f.black);
-  const access=assembly("Sele önü servis kapağı",[.012,.16,-.43],0);
+  const access=body("Sele önü servis kapağı",[.012,.16,-.43],0);
   const hatch:[number,number][]=[[.548,-.063],[.562,-.008],[.557,.05],[.531,.06],
     [.417,.05],[.398,.027],[.398,-.041],[.419,-.058]];
   mesh(access,skinPatch(front,hatch,.0028),f.satin);
-  fixing(assembly,f,"Servis kapağı vidası",facePoint(front,.541,0,.004),[1,0,0],[.10,.21,-.49]);
+  fixing(body,f,"Servis kapağı vidası",facePoint(front,.541,0,.004),[1,0,0],[.10,.21,-.49]);
 
-  buildRearBody(assembly,f);
+  buildRearBody(body,f);
 }
 
 function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
@@ -157,7 +160,8 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
   ];
   const tailTop=moulding(tail,tailDeck,[0,1,0],f.paint,f.black,.0032);
   panelPrint(tailTop,f.brandWatermark,[-.855,1.05,0],[0,1,0],.13);
-  const grab=assembly("Döküm yolcu tutamağı",[-.29,.39,.075],0);
+  const chassis = inSystem(assembly, "chassis");
+  const grab=chassis("Döküm yolcu tutamağı",[-.29,.39,.075],0);
   for(const s of [-1,1]){
     const outline=[
       [-.573,.714,.163,.011],[-.63,.72,.186,.021],[-.73,.745,.192,.022],[-.803,.782,.175,.024],
@@ -167,20 +171,21 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
       [x+w*.37,y+w*.66,z+.008],[x-w*.44,y+w*.69,z+.009],[x-w*.65,y,z+.002],
       [x-w*.35,y-w*.64,z-.005],[x+w*.48,y-w*.64,z-.007]] as Point[]).map(p=>handed(p,s)));
     moulding(grab,rows,[0,1,0],f.paintDark,f.satin,.002);
-    fixing(assembly,f,"Arka tutamak bağlantı cıvatası",[-.617,.711,.169*s],[0,1,0],[-.36,.5,.25*s],.006);
+    fixing(chassis,f,"Arka tutamak bağlantı cıvatası",[-.617,.711,.169*s],[0,1,0],[-.36,.5,.25*s],.006);
   }
+  const lighting = inSystem(assembly, "lighting");
   const stopOutline:[number,number][]=[[.658,-.157],[.675,-.115],[.68,0],[.675,.115],
     [.658,.157],[.629,.16],[.594,.115],[.586,0],[.594,-.115],[.629,-.16]];
-  const socket=assembly("Arka lamba gövdesi",[-.515,.205,-.01],1);
+  const socket=lighting("Arka lamba gövdesi",[-.515,.205,-.01],1);
   mesh(socket,skinPatch(shell,stopOutline,.008,-1),f.black);
-  const reflector=assembly("Stop reflektörü",[-.64,.24,-.027],1);
+  const reflector=lighting("Stop reflektörü",[-.64,.24,-.027],1);
   mesh(reflector,skinPatch(shell,stopOutline.map(([y,z])=>[.637+(y-.637)*.9,z*.96]),.008,-1,.005),f.chrome);
-  const circuit=assembly("Stop LED taşıyıcısı",[-.72,.21,.145],1);
+  const circuit=lighting("Stop LED taşıyıcısı",[-.72,.21,.145],1);
   for(const s of [-1,1])for(let i=1;i<=6;i++){
     const z=s*(.012+i*.014);
     oval(circuit,f.red,facePoint(shell,.627,z,.014,-1),[.003,.006,.004]);
   }
-  const glass=assembly("Kırmızı stop camı",[-.77,.30,-.045],0);
+  const glass=lighting("Kırmızı stop camı",[-.77,.30,-.045],0);
   const redGlass=new T.MeshPhysicalMaterial({color:0xa81924,emissive:0x370905,emissiveIntensity:.09,
     metalness:.04,roughness:.18,clearcoat:1,transparent:true,opacity:.68,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
   mesh(glass,skinPatch(shell,stopOutline.map(([y,z])=>[.637+(y-.637)*.86,z*.96]),.012,-1,.013),redGlass);
@@ -192,7 +197,7 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
     tube(circuit,f.red,[base,mid,end],.0019,5);
   }
   for(const s of [-1,1]){
-    const wing=assembly((s===1?"Sağ":"Sol")+" arka sinyal camı",[-.65,.19,.33*s],0);
+    const wing=lighting((s===1?"Sağ":"Sol")+" arka sinyal camı",[-.65,.19,.33*s],0);
     const edge:[number,number][]=[[.657,.113],[.658,.15],[.644,.156],[.62,.145],[.606,.108],[.626,.099]];
     mesh(wing,skinPatch(shell,edge.map(([y,z])=>[y,z*s]),.007,-1,.02),f.lens);
     const wrap=[
@@ -205,10 +210,10 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
     const lensRows=sideRows.map(row=>row.map(([x,y,z]):Point=>[x-.001,y+.0005,z+.004*s]));
     moulding(wing,lensRows,[0,.25,s],f.lens,f.lens,.0014);
     tube(glass,f.red,wrap.slice(1).map(([x,y,z,h]):Point=>[x,y+h*.62,(z+.002)*s]),.003,8);
-    const bulb=assembly("Arka sinyal ampulü",[-.52,.135,.285*s],1);
+    const bulb=lighting("Arka sinyal ampulü",[-.52,.135,.285*s],1);
     oval(bulb,f.amber,facePoint(shell,.632,.136*s,.016,-1),[.008,.008,.009]);
-    fixing(assembly,f,"Stop sabitleme vidası",[-.878,.637,.133*s],[-1,0,0],[-.59,.08,.34*s],.004);
+    fixing(lighting,f,"Stop sabitleme vidası",[-.878,.637,.133*s],[-1,0,0],[-.59,.08,.34*s],.004);
   }
-  const loom=assembly("Stop tesisatı",[-.42,.025,-.23],1);
+  const loom=lighting("Stop tesisatı",[-.42,.025,-.23],1);
   wiring(loom,f,[[-.893,.62,0],[-.818,.64,-.021],[-.699,.658,-.086],[-.571,.646,-.115]]);
 }

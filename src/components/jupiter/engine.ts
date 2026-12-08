@@ -148,7 +148,7 @@ function crankAndValves(assembly: MakeAssembly, f: Finishes) {
 function auxiliaryDrive(assembly:MakeAssembly,f:Finishes) {
   const [x,y]=crankCenter;
   const copper=material(0x85451e,.66,.43);
-  const stator=assembly("Şarj statörü ve bakır sargıları",[-.17,.065,.41],2);
+  const stator=assembly("Şarj statörü ve bakır sargıları",[-.17,.065,.41],2,"electrical");
   ring(stator,f.darkAlloy,[x,y,.056],transverse,.015,.035,.011,32);
   for(let i=0;i<10;i++){
     const a=i*Math.PI/5, direction:Point=[Math.cos(a),Math.sin(a),0];
@@ -157,7 +157,7 @@ function auxiliaryDrive(assembly:MakeAssembly,f:Finishes) {
     for(let j=0;j<4;j++)ring(stator,copper,along(point,direction,.002+j*.0016),direction,.003,.0066,.0012,12);
   }
   tube(stator,f.black,[[x-.023,y+.027,.06],[x-.041,y+.052,.064],[x-.087,y+.061,.055]],.0024);
-  const rotor=assembly("Manyeto volanı",[-.16,-.07,.50],2);
+  const rotor=assembly("Manyeto volanı",[-.16,-.07,.50],2,"electrical");
   turned(rotor,f.rotor,[x,y,.061],transverse,[
     [.047,-.013],[.053,-.013],[.054,.020],[.051,.026],[.021,.028],[.010,.023],
     [.010,.015],[.018,.016],[.020,.021],[.047,.021],[.047,-.013],
@@ -228,16 +228,16 @@ function intakeAndIgnition(assembly: MakeAssembly, f: Finishes) {
   const nozzle:Point=[-.25,.403,0], up:Point=[-.24,.91,.29];
   turned(injector,f.alloy,nozzle,up,[[.002,0],[.004,.002],[.004,.015],[.006,.017],[.006,.027],[.004,.029]]);
   turned(injector,f.satin,nozzle,up,[[.005,.015],[.008,.016],[.008,.03],[.005,.032]]);
-  const plug=assembly("Seramik izolatörlü buji",[.38,.15,.43],2);
+  const plug=assembly("Seramik izolatörlü buji",[.38,.15,.43],2,"electrical");
   const seat:Point=[-.19,.375,.023], tilt:Point=[.22,.69,.68];
   rod(plug,f.alloy,seat,along(seat,tilt,.013),.0051,.0051,16);
   rod(plug,f.rotor,along(seat,tilt,.012),along(seat,tilt,.018),.0075,.0075,6);
   turned(plug,f.white,seat,tilt,[[.003,.018],[.005,.018],[.005,.023],[.0037,.024],[.0045,.025],[.0037,.026],[.0045,.027],[.0037,.028],[.0045,.029],[.0034,.031],[.0027,.036]]);
   rod(plug,f.alloy,along(seat,tilt,.035),along(seat,tilt,.04),.0024);
-  const lead=assembly("Buji başlığı ve yüksek gerilim kablosu",[.19,.31,.30],1);
+  const lead=assembly("Buji başlığı ve yüksek gerilim kablosu",[.19,.31,.30],1,"electrical");
   tube(lead,f.rubber,[[-.181,.40,.047],[-.177,.416,.055],[-.184,.428,.059],[-.201,.434,.058]],.0064);
   tube(lead,f.black,[[-.20,.434,.058],[-.25,.456,.065],[-.321,.449,.075],[-.34,.429,.080]],.0031);
-  const starter=assembly("Marş motoru",[-.12,.23,.17],2);
+  const starter=assembly("Marş motoru",[-.12,.23,.17],2,"electrical");
   turned(starter,f.alloy,[-.395,.363,.018],transverse,[[0,-.038],[.014,-.038],[.022,-.027],[.022,.026],[.016,.034],[.007,.035],[0,.035]]);
   ring(starter,f.darkAlloy,[-.395,.363,.045],transverse,.005,.02,.009);
 }
@@ -248,10 +248,14 @@ export function buildEngine(assembly: MakeAssembly, f: Finishes) {
   intakeAndIgnition(assembly,f);
   auxiliaryDrive(assembly,f);
   for (const [i,z] of [-.030,.030].entries()) for(const [j,cross] of [-1,1].entries()){
-    const stud=assembly(`Silindir saplaması ${i*2+j+1}`,[.48+.035*i,-.25-.05*j,.02+z*3],3);
+    const number=i*2+j+1, x=.48+.035*i, y=-.25-.05*j;
+    const stud=assembly(`Silindir saplaması ${number}`,[x,y,.02+z*3],3);
     const start=cylinderPoint(.054);
     const base:Point=[start[0]-.007*cross,start[1]+.029*cross,z];
-    rod(stud,f.rotor,base,along(base,boreAxis,.131),.0026,.0026,10);
-    bolt(stud,f,along(base,boreAxis,.13),boreAxis,.0041,.007);
+    rod(stud,f.rotor,base,along(base,boreAxis,.134),.0026,.0026,10);
+    const washer=assembly(`Silindir saplama pulu ${number}`,[x+.075,y+.021,.02+z*3],3);
+    ring(washer,f.rotor,along(base,boreAxis,.126),boreAxis,.0027,.0051,.0011,18);
+    const nut=assembly(`Silindir saplama somunu ${number}`,[x+.12,y+.034,.02+z*3],3);
+    ring(nut,f.alloy,along(base,boreAxis,.1294),boreAxis,.0025,.0048,.0052,6);
   }
 }

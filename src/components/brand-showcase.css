@@ -1,0 +1,67 @@
+.brand-showcase {
+  width: 27rem;
+  max-width: 100%;
+}
+
+.brand-showcase-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 840 / 228;
+}
+
+.brand-showcase-art img,
+.brand-showcase-art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.brand-showcase-art canvas { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+.brand-showcase[data-moving="true"] img { visibility: hidden; }
+.brand-showcase[data-moving="true"] canvas { visibility: visible; }
+
+.brand-showcase-controls {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin-top: .25rem;
+}
+
+.brand-showcase-controls button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 25px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5f9fd;
+}
+
+.brand-showcase-dot span {
+  height: 3px;
+  width: 17px;
+  background: #94a6b8;
+}
+
+.brand-showcase-dot:hover span { background: white; }
+.brand-showcase-dot[aria-pressed="true"] span { height: 4px; background: #6dcaff; }
+.brand-showcase-controls .brand-showcase-play { width: 36px; margin-left: .4rem; }
+.brand-showcase-play svg { fill: currentColor; stroke-width: 1.4; }
+.brand-showcase-store.hero-store { margin-top: .9rem; }
+.brand-showcase-all { display: block; width: fit-content; margin-top: .7rem; color: white; text-decoration: underline; }
+
+@media (max-width: 459px), (max-width: 1100px) and (orientation: portrait) {
+  .brand-showcase-art { width: min(100%, 69vw, 34svh, 21rem); }
+  .brand-showcase-controls { margin-top: 0; }
+  .brand-showcase-store.hero-store { min-height: 2.75rem; margin-top: .15rem; padding: .55rem 1rem; }
+}
+@media (min-width: 460px) and (max-width: 1000px) and (orientation: landscape) and (max-height: 510px) {
+  .brand-showcase-art { width: min(100%, 67svh); }
+  .brand-showcase-controls { margin-top: 0; min-height: 1.75rem; flex-wrap: wrap; }
+  .brand-showcase-controls button { width: 24px; height: 28px; }
+  .brand-showcase-controls .brand-showcase-play { width: 24px; margin-left: 0; }
+  .brand-showcase-store.hero-store { max-width: 100%; min-height: 2.6rem; padding: .4rem .6rem; margin-top: .1rem; font-size: .9rem; }
+}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Store } from "lucide-react";
+import BrandShowcase from "@/components/BrandShowcase";
 import JupiterViewer from "@/components/JupiterViewer";
 import { brands } from "@/data/brands";
 import { categories, catalogPath } from "@/data/catalog";
@@ -11,7 +12,7 @@ import { siteOrigin } from "@/data/site";
 import "./home.css";
 
 const title = "Motosiklet Yedek Parça | Efe Motor";
-const description = "TVS Jupiter 125’i üç boyutlu inceleyin. Motosiklet markalarını ve parça gruplarını keşfedin, yedek parçaları Efe Motor mağazasında bulun.";
+const description = "Markanıza göre motosiklet yedek parçalarını bulun. TVS Jupiter 125’in kaporta, motor, elektronik ve diğer parça gruplarını üç boyutlu atölyede inceleyin.";
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -23,11 +24,6 @@ export const metadata: Metadata = {
   },
 };
 
-const specs = [
-  ["Motor hacmi", "124,8 cc"],
-  ["Aktarma", "CVT"],
-  ["Ön fren", "Disk"],
-];
 const partExamples = ["Silindir, piston ve krank", "Balata, disk ve kaliper", "Zincir ve dişli setleri", "Statör, beyin ve regülatör"];
 
 export default function Home() {
@@ -39,15 +35,14 @@ export default function Home() {
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-inner">
         <div className="hero-copy">
-          <p className="hero-eyebrow">Motosiklet yedek parça</p>
-          <h1 id="hero-title">TVS Jupiter <em>125</em></h1>
-          <p className="hero-summary">Jupiter 125’i döndürerek parçalarını keşfedin. 110 ve 125 cc modellerin yedek parçalarını mağazada inceleyin.</p>
-          <a className="button primary hero-store" href={jupiterStoreUrl}><Store size={18} aria-hidden="true" /> Jupiter parçalarını mağazada gör</a>
+          <h1 id="hero-title">Motosiklet yedek parça</h1>
+          <BrandShowcase />
         </div>
         <JupiterViewer />
-        <dl className="hero-specs" aria-label="TVS Jupiter 125 Disc teknik özellikleri">
-          {specs.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
-        </dl>
+        <a className="hero-model-link" href={jupiterStoreUrl} aria-label="TVS Jupiter 110 ve 125 cc parçalarını mağazada incele">
+          <Store size={20} aria-hidden="true" />
+          <span><strong>TVS Jupiter 125</strong><span>Modelin parçalarını incele</span></span>
+        </a>
       </div>
     </section>
     <section className="home-brands" aria-label="Motosiklet markaları">

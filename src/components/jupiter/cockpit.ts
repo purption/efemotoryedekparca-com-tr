@@ -1,5 +1,6 @@
 import * as T from "three";
 import { panelPrint } from "./livery";
+import { inSystem } from "./disassembly";
 import { cover, loft, mesh, oval, rod, tube, type Finishes, type Point } from "./surfaces";
 import type { AssemblyFactory as Assembly } from "./exterior";
 type LensPoint = [number, number];
@@ -70,15 +71,16 @@ function buildHead(assembly: Assembly, f: Finishes) {
   mesh(bridge, loft("y", [[.906,.251,.331,.079],[.928,.231,.345,.094],
     [.95,.216,.362,.104],[.975,.214,.365,.112],[.995,.226,.345,.091]], .69), f.paint);
 
-  const housing = assembly("Far arka kasası", [.36,.46,-.13], 1);
+  const light = inSystem(assembly, "lighting");
+  const housing = light("Far arka kasası", [.36,.46,-.13], 1);
   mesh(housing, contours([lensRing(.06,-.065),lensRing(.64,-.059),lensRing(.94,-.032),
     lensRing(1.009,-.011),lensRing(1.008,-.004),lensRing(.961,-.005)]), f.black);
-  const bezel = assembly("Far krom çerçevesi", [.49,.53,.058], 1);
+  const bezel = light("Far krom çerçevesi", [.49,.53,.058], 1);
   mesh(bezel, contours([lensRing(1.011,-.003),lensRing(1.012,.001),lensRing(.99,.0035),
     lensRing(.956,.0035),lensRing(.947,-.004)]), f.chrome);
-  const seal = assembly("Far çevre contası", [.57,.61,.092], 3);
+  const seal = light("Far çevre contası", [.57,.61,.092], 3);
   tube(seal,f.black,lensRing(.992,-.0015),.0028,8,true);
-  const reflector = assembly("Far reflektörü", [.46,.41,-.053], 1);
+  const reflector = light("Far reflektörü", [.46,.41,-.053], 1);
   mesh(reflector, contours([lensRing(.015,-.037),lensRing(.53,-.035),lensRing(.84,-.023),
     lensRing(.963,-.0055)]), f.opticChrome);
   // The two optical chambers are arrays of individual, pressed reflector facets.
@@ -112,18 +114,18 @@ function buildHead(assembly: Assembly, f: Finishes) {
   }
   tube(reflector,f.chrome,[face(-.86,.537,-.003),face(-.48,.528,-.006),face(0,.522,-.006),
     face(.48,.528,-.006),face(.86,.537,-.003)],.0024,8);
-  const emitter=assembly("Far LED kartı ve soğutucusu",[.33,.29,.15],2);
+  const emitter=light("Far LED kartı ve soğutucusu",[.33,.29,.15],2);
   for (const h of [.34,.76]) {
     const [x,y,z]=face(0,h,-.031);
     oval(emitter,f.alloy,[x,y,z],[.006,.009,.018]);
     oval(emitter,f.whiteLed,[x+.005,y,z],[.002,.004,.008]);
   }
   for(let i=-3;i<=3;i++)rod(emitter,f.darkAlloy,[.349,1.042,i*.009],[.35,1.093,i*.009],.0035);
-  const glass=assembly("Far şeffaf camı",[.65,.58,.145],0);
+  const glass=light("Far şeffaf camı",[.65,.58,.145],0);
   mesh(glass,contours([lensRing(.986,.0005),lensRing(.987,.004),lensRing(.965,.006),
     lensRing(.75,.009),lensRing(.46,.0115),lensRing(.006,.013)]),f.lens);
   for (const side of [-1,1]) {
-    const fix=assembly(side>0?"Far sağ ayar vidası":"Far sol ayar vidası",[.52,.28,side*.21],3);
+    const fix=light(side>0?"Far sağ ayar vidası":"Far sol ayar vidası",[.52,.28,side*.21],3);
     const a=face(side*.84,.42,-.04);
     rod(fix,f.darkAlloy,a,[a[0]+.021,a[1],a[2]],.0029,.0029,9);
     rod(fix,f.alloy,a,[a[0]-.004,a[1],a[2]],.005,.005,6);
@@ -159,7 +161,10 @@ function instrumentTexture() {
 }
 
 function controls(assembly: Assembly, f: Finishes) {
-  const instrument=assembly("Gösterge kasası ve baskılı kadran",[-.14,.54,.06],1);
+  const electronics = inSystem(assembly, "electrical");
+  const brake = inSystem(assembly, "runningGear");
+  const mirrors = inSystem(assembly, "body");
+  const instrument=electronics("Gösterge kasası ve baskılı kadran",[-.14,.54,.06],1);
   const panel=new T.Object3D();
   panel.position.set(.202,1.095,0);
   // Dial faces the seated rider, towards -X and up; local X runs across the scooter.
@@ -176,7 +181,7 @@ function controls(assembly: Assembly, f: Finishes) {
   for(let i=0;i<uv.count;i++) uv.setXY(i,pos.getX(i)/.254+.5,pos.getY(i)/.113+.49);
   const dial=mesh(panel,dialGeometry,new T.MeshStandardMaterial({map:instrumentTexture() ?? null,color:0xfcfcfc,roughness:.59,metalness:.06,side:T.DoubleSide}));
   dial.scale.set(.955,.9,1);dial.position.z=.003;
-  const window=assembly("Gösterge koruma camı",[-.24,.62,.08],0);
+  const window=electronics("Gösterge koruma camı",[-.24,.62,.08],0);
   const glass=mesh(window,new T.ShapeGeometry(shape),f.lens);
   glass.quaternion.copy(panel.quaternion);glass.position.copy(panel.position);
   glass.translateZ(.007);
@@ -194,33 +199,33 @@ function controls(assembly: Assembly, f: Finishes) {
     for(let i=0;i<17;i++)rod(grip,f.tread,axis(.075+i*.051),axis(.087+i*.051),.0195-i*.00016,.01945-i*.00016,22);
     const end=assembly(sideName+" gidon uç tapası",[-.09,.32,zd(.57)],3);
     rod(end,f.glossBlack,axis(1),axis(1.074),.018,.016,20);
-    const pod=assembly(sideName+" kumanda gövdesi",[-.11,.22,zd(.32)],1);
+    const pod=electronics(sideName+" kumanda gövdesi",[-.11,.22,zd(.32)],1);
     rod(pod,f.black,axis(-.39),axis(-.01),.033,.029,28);
     rod(pod,f.satin,axis(-.37),axis(-.33),.0338,.0338,26);
-    const button=assembly(sideName+" kumanda anahtarı",[-.19,.27,zd(.34)],3);
+    const button=electronics(sideName+" kumanda anahtarı",[-.19,.27,zd(.34)],3);
     oval(button,side>0?f.red:f.glossBlack,[.206,1.021,zd(.197)],[.010,.005,.011]);
-    const lever=assembly(sideName+" fren kolu",[.058,.22,zd(.48)],1);
+    const lever=brake(sideName+" fren kolu",[.058,.22,zd(.48)],1);
     tube(lever,f.glossBlack,[[.23,1.001,zd(.186)],[.249,.995,zd(.219)],[.245,.988,zd(.247)],
       [.227,.978,zd(.28)],[.205,.973,zd(.317)],[.194,.975,zd(.345)]],.0054,12);
     oval(lever,f.glossBlack,[.194,.975,zd(.345)],[.008,.0075,.008]);
-    const pin=assembly(sideName+" fren kolu pivot cıvatası",[.067,.31,zd(.4)],3);
+    const pin=brake(sideName+" fren kolu pivot cıvatası",[.067,.31,zd(.4)],3);
     rod(pin,f.alloy,[.23,.992,zd(.189)],[.23,1.01,zd(.189)],.0038,.0038,10);
     rod(pin,f.darkAlloy,[.23,1.009,zd(.189)],[.23,1.013,zd(.189)],.006,.006,6);
-    const cable=assembly(sideName+" gidon kumanda kablosu",[-.09,.106,zd(.27)],2);
+    const cable=electronics(sideName+" gidon kumanda kablosu",[-.09,.106,zd(.27)],2);
     tube(cable,f.black,[[.217,.991,zd(.2)],[.213,.971,zd(.196)],[.247,.95,zd(.106)],[.281,.916,zd(.044)],[.272,.854,zd(.037)]],.0033,8);
-    const mirrorArm=assembly(sideName+" ayna sapı",[.04,.49,zd(.4)],1);
+    const mirrorArm=mirrors(sideName+" ayna sapı",[.04,.49,zd(.4)],1);
     const arm:Point[]=[[.257,1.075,zd(.151)],[.252,1.127,zd(.159)],
       [.244,1.152,zd(.174)],[.218,1.174,zd(.231)],[.197,1.20,zd(.273)]];
     tube(mirrorArm,f.darkAlloy,arm,.0057,14);
-    const boot=assembly(sideName+" ayna körüğü",[-.01,.54,zd(.295)],3);
+    const boot=mirrors(sideName+" ayna körüğü",[-.01,.54,zd(.295)],3);
     rod(boot,f.black,arm[0],[.253,1.111,zd(.156)],.013,.0095,20);
     rod(boot,f.black,[.257,1.071,zd(.151)],arm[0],.017,.014,20);
-    const mirror=assembly(sideName+" ayna muhafazası",[-.075,.65,zd(.46)],0);
+    const mirror=mirrors(sideName+" ayna muhafazası",[-.075,.65,zd(.46)],0);
     const raw:Point[]=[[.173,1.186,.253],[.176,1.201,.227],[.182,1.224,.22],
       [.185,1.251,.232],[.179,1.267,.264],[.164,1.269,.307],[.147,1.252,.34],
       [.141,1.225,.35],[.142,1.201,.343],[.153,1.188,.311]];
     mesh(mirror,cover(raw.map(([x,y,z])=>[x,y,zd(z)]),[.162,1.227,zd(.283)],[1,.07,zd(.21)],.026),f.satin);
-    const reflector=assembly(sideName+" dikiz ayna camı",[-.19,.68,zd(.53)],0);
+    const reflector=mirrors(sideName+" dikiz ayna camı",[-.19,.68,zd(.53)],0);
     const mirrorFace:Point[]=raw.map(([x,y,z])=>[x-.006,1.227+(y-1.227)*.88,zd(.283+(z-.283)*.907)]);
     mesh(reflector,cover(mirrorFace,[.156,1.227,zd(.283)],[-1,.07,zd(-.21)],.004),f.mirror);
   }
@@ -228,6 +233,6 @@ function controls(assembly: Assembly, f: Finishes) {
 
 export function buildCockpit(assembly: Assembly, finishes: Finishes) {
   buildHead(assembly,finishes);
-  controls(assembly,finishes);
+  controls(inSystem(assembly, "chassis"),finishes);
 }
 

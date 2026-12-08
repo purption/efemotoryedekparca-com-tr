@@ -192,7 +192,8 @@ export function buildWheel(assembly: MakeAssembly, f: Finishes, x:number, front:
   turned(rim,f.darkAlloy,center,transverse,[[.012,-.046],[.031,-.046],[.038,-.033],[.044,-.021],[.043,.017],[.03,.042],[.023,.046],[.012,.046],[.012,-.046]]);
   const stem=assembly(name+" jant sibobu",[direction*.37,.04,.21],3);
   tube(stem,f.rubber,[[x+.129,axleY+.055,.017],[x+.12,axleY+.051,.023],[x+.116,axleY+.049,.029]],.0034);
-  rod(stem,f.darkAlloy,[x+.116,axleY+.049,.028],[x+.110,axleY+.047,.036],.0032,.0032,10);
+  const cap=assembly(name+" sibop kapağı",[direction*.37-.045,.025,.29],3);
+  rod(cap,f.darkAlloy,[x+.116,axleY+.049,.028],[x+.110,axleY+.047,.036],.0032,.0032,10);
   for(const [i,s] of [-1,1].entries()){
     const bearing=assembly(name+(s<0?" sol":" sağ")+" göbek rulmanı",[direction*(.21+.074*i),-.17,-.29+.56*i],3);
     wheelBearing(bearing,f,[x,axleY,s*.036],.0075,.016);

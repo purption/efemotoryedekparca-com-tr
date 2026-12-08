@@ -32,6 +32,6 @@ Markalar ve mağaza koleksiyonları `src/data/brands.ts` dosyasındadır. Yedek 
 
 Ana sayfadaki scooter bu proje için Three.js ile modellenmiştir. Dış oranlar ve görünüm için TVS Jupiter 125 Disc esas alınmıştır. İç bileşenler ve ayrılma hareketi tanıtım amaçlıdır. [Üreticinin model ve teknik özellikler sayfası](https://www.tvsmotor.com/tvs-jupiter-125/disc)
 
-`src/components/jupiter/` içinde kaporta, kokpit, yürüyen aksam, motor ve CVT bileşenleri ayrı geometrilerle çizilmiştir. Model sürüklenerek veya yön tuşlarıyla döndürülebilir. Parçalar otomatik bir döngüde ayrılır ve yeniden birleşir. Hareket azaltma tercihi etkinse model sabit açılır.
+`src/components/jupiter/` içindeki model sürüklenerek veya yön tuşlarıyla döndürülebilir. Söküm sırasında kamera ve kaynaklı şasi yerinde kalır. Parça grupları sırayla açılır. Açılan her parçanın yeri, o açıdan ekranda kapladığı alana göre hesaplanır. Birleşirken parçalar yavaşlar ve yuvalarına oturduklarında kısa bir ışık yansıması görünür. Marka vitrini parçacıklarla geçiş yapar ve seçili markanın mağaza koleksiyonunu açar. Hareket azaltma tercihi etkinse model ve marka vitrini sabit açılır.
 
 İlk görüntü, etkileşimli sahneden alınmış yerel bir WebP dosyasıdır. Üç boyutlu sahne WebGL 2 destekleyen cihazlarda yüklenir. Metal ve cam üzerindeki yansımalar için Sergej Majboroda’nın CC0 lisanslı stüdyo çekiminin küçültülmüş HDR sürümü kullanılır. [Poly Haven · Studio Small 08](https://polyhaven.com/a/studio_small_08)

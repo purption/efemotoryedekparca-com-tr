@@ -206,7 +206,7 @@ export default function JupiterViewer() {
         {enlarged ? <Minimize2 size={17} aria-hidden="true" /> : <Maximize2 size={17} aria-hidden="true" />}
       </button>}
       {ready && <span id={instructionId} className="jupiter-visually-hidden">
-        Modeli sürükleyerek veya sağ ve sol yön tuşlarıyla döndürebilirsiniz. Animasyonu duraklatmak veya sürdürmek için tıklayın ya da boşluk tuşuna basın.
+        Modeli sürükleyerek veya yön tuşlarıyla döndürebilirsiniz. Animasyonu duraklatmak veya sürdürmek için tıklayın ya da boşluk tuşuna basın.
       </span>}
     </figure>
   );

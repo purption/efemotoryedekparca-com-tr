@@ -2,6 +2,7 @@ import * as T from "three";
 import { loft, mesh, oval, rod, tube, type Finishes, type Point } from "./surfaces";
 import { fixing, moulding, type AssemblyFactory } from "./exterior";
 import { panelPrint } from "./livery";
+import { inSystem } from "./disassembly";
 
 export function buildFloor(assembly:AssemblyFactory,f:Finishes) {
   const deck=assembly("Ayak basma tablası",[.012,-.11,-.33],0);
@@ -36,12 +37,12 @@ export function buildFloor(assembly:AssemblyFactory,f:Finishes) {
     const skin=moulding(skirt,sideRows,[0,0,s],f.paint,f.black);
     panelPrint(skin,f.brandWatermark,[-.057,.25,.34*s],[0,0,s],.13);
     panelPrint(skin,f.brandWatermark,[.148,.245,.34*s],[0,0,s],.13);
-    const pivot=assembly(name+" yolcu basamak mesnedi",[-.16,.015,.41*s],1);
+    const pivot=assembly(name+" yolcu basamak mesnedi",[-.16,.015,.41*s],1,"chassis");
     rod(pivot,f.darkAlloy,[-.384,.354,.163*s],[-.384,.354,.185*s],.019,.017);
-    const peg=assembly(name+" katlanır yolcu basamağı",[-.14,.08,.565*s],1);
+    const peg=assembly(name+" katlanır yolcu basamağı",[-.14,.08,.565*s],1,"chassis");
     tube(peg,f.darkAlloy,[[-.391,.366,.185*s],[-.349,.355,.195*s],[-.306,.345,.2*s],[-.27,.341,.195*s]],.0125,8);
     for(let i=0;i<6;i++)oval(peg,f.rubber,[-.361+i*.014,.355-i*.0024,.199*s],[.004,.012,.006]);
-    fixing(assembly,f,name+" basamak pimi",[-.384,.354,.188*s],[0,0,s],[-.22,.08,.66*s],.0066);
+    fixing(inSystem(assembly,"chassis"),f,name+" basamak pimi",[-.384,.354,.188*s],[0,0,s],[-.22,.08,.66*s],.0066);
     for(const x of [-.125,.243]){
       fixing(assembly,f,name+" taban sabitleme vidası",[x,.307,.154*s],[0,1,0],[x*.5,.14,.34*s],.0046);
     }
