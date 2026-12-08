@@ -54,7 +54,7 @@ function grainTexture(kind: "vinyl" | "rubber" | "casting") {
   return map;
 }
 
-export function createFinishes(opticsAtlas?: HTMLImageElement) {
+export function createFinishes(opticsAtlas?: HTMLImageElement, brandDecal?: HTMLImageElement) {
   // The UV islands are rectified from the supplied photographs. Separate crops keep
   // embossed lettering and reflector patterns attached to their physical parts.
   function photoMap(x: number, y: number, width: number, height: number) {
@@ -79,19 +79,36 @@ export function createFinishes(opticsAtlas?: HTMLImageElement) {
   alloy.roughnessMap = cast;
   const darkAlloy = material(0x434548, .78, .45);
   darkAlloy.roughnessMap = cast;
-  const paint = new T.MeshPhysicalMaterial({
-    color: 0x565c63, metalness: .49, roughness: .36, clearcoat: .9,
+  const paintDark = new T.MeshPhysicalMaterial({
+    color: 0x373d43, metalness: .49, roughness: .36, clearcoat: .9,
     clearcoatRoughness: .15, ior: 1.52, side: T.DoubleSide,
   });
-  const paintDark = paint.clone();
-  paintDark.color.set(0x373d43);
+  const paint = new T.MeshPhysicalMaterial({
+    color: 0xe9eae6, metalness: .19, roughness: .33, clearcoat: .93,
+    clearcoatRoughness: .17, iridescence: .10, iridescenceIOR: 1.36,
+    iridescenceThicknessMinimum: 275, iridescenceThicknessMaximum: 385, ior: 1.52, side: T.DoubleSide,
+  });
+  const artwork = brandDecal ? new T.Texture(brandDecal) : null;
+  if (artwork) {
+    artwork.colorSpace = T.SRGBColorSpace;
+    artwork.anisotropy = 4;
+    artwork.needsUpdate = true;
+  }
+  const brandPrint = new T.MeshPhysicalMaterial({
+    name: "Efe Motor print", map: artwork, color: 0xffffff, metalness: .08, roughness: .37,
+    clearcoat: .8, clearcoatRoughness: .18, transparent: true, alphaTest: .025,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  });
+  const brandWatermark = brandPrint.clone();
+  brandWatermark.name = "Efe Motor watermark";
+  brandWatermark.opacity = .55;
   const lens = new T.MeshPhysicalMaterial({
     color: 0xcddce3, roughness: .055, metalness: .04, clearcoat: 1,
     clearcoatRoughness: .035, ior: 1.57, opacity: .105, transparent: true,
     depthWrite: false, side: T.DoubleSide, forceSinglePass: true,
   });
   return {
-    paint, paintDark, leather, rubber, alloy, darkAlloy, lens,
+    paint, paintDark, brandPrint, brandWatermark, leather, rubber, alloy, darkAlloy, lens,
     headOptics: new T.MeshStandardMaterial({ map: photoMap(2,2,250,152), color: 0xc9cdd0, metalness: .22, roughness: .39, side: T.DoubleSide }),
     indicatorOptics: new T.MeshStandardMaterial({ map: photoMap(264,2,242,190), color: 0xc7cacc, metalness: .24, roughness: .38, side: T.DoubleSide }),
     insignia: new T.MeshStandardMaterial({ map: photoMap(4,203,448,50), color: 0xdbdddf, roughness: .37, metalness: .39,

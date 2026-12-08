@@ -10,11 +10,11 @@ import type { AssemblyStage } from "./exterior";
 
 // Original visual reconstruction from reference photographs. Dimensions in metres.
 // TVS published dimensions: https://www.tvsmotor.com/tvs-jupiter-125/disc
-export function createJupiterModel(opticsAtlas?: HTMLImageElement) {
+export function createJupiterModel(opticsAtlas?: HTMLImageElement, brandDecal?: HTMLImageElement) {
   const root = new THREE.Group();
   root.name = "TVS Jupiter 125";
   const parts: {object: THREE.Group; offset: THREE.Vector3; stage: AssemblyStage}[] = [];
-  const finishes = createFinishes(opticsAtlas);
+  const finishes = createFinishes(opticsAtlas, brandDecal);
 
   function assembly(name: string, offset: Point, stage: AssemblyStage = 0) {
     const object = new THREE.Group();

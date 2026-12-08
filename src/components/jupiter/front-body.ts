@@ -1,6 +1,7 @@
 import * as T from "three";
 import { cover, loft, mesh, oval, rod, tube, v, type Finishes, type Point } from "./surfaces";
 import { fixing, handed, inscription, mix, moulding, wiring, type AssemblyFactory } from "./exterior";
+import { panelPrint } from "./livery";
 
 // Paired panel edges share stations at the rubber seal around each light.
 // A lower return on the wings forms the opening above the steered front wheel.
@@ -29,6 +30,8 @@ export function buildFrontBody(assembly:AssemblyFactory,f:Finishes) {
     return [...row.slice(1).reverse().map(p=>handed(p,-1)),...row];
   });
   const fascia=moulding(center,rows,[1,.2,0],f.paint,f.black,.0035);
+  panelPrint(fascia,f.brandPrint,[.90,.844,0],[1,0,0],.178);
+  panelPrint(fascia,f.brandWatermark,[.90,.737,0],[1,0,0],.096);
   const branding=inscription(fascia,[.54,.908,0],[-1,0,0],.077,.023,"TVS");
   if(branding){
     const badge=assembly("Ön TVS arması",[.52,.28,.078],0);badge.add(branding);
@@ -48,7 +51,11 @@ export function buildFrontBody(assembly:AssemblyFactory,f:Finishes) {
       });
       return profile;
     });
-    moulding(wing,grid,[.16,0,side],f.paint,f.black);
+    const wingSkin=moulding(wing,grid,[.16,0,side],f.paint,f.black);
+    panelPrint(wingSkin,f.brandPrint,[.422,.644,.4*side],[0,0,side],.162);
+    for (const [x,y] of [[.374,.784],[.363,.486],[.323,.329]]) {
+      panelPrint(wingSkin,f.brandWatermark,[x,y,.4*side],[0,0,side],.103);
+    }
     const lower=backEdge.slice(8).map(p=>handed(p,side));
     tube(wing,f.black,lower,.0028,6);
     const topMount=assembly(name+" sinyal montaj braketi",[.26,.24,.32*side],1);
@@ -185,8 +192,11 @@ function buildFender(assembly:AssemblyFactory,f:Finishes) {
       [x,high,-w*.2],[x,high+.0015,0],[x,high,w*.2],[x,low+h*.89,w*.59],
       [x,low+h*.64,w*.87],[x,low+h*.28,w*.98],[x,low,w]] as Point[];
   });
-  moulding(fender,rows,[0,1,0],f.paint,f.black,.0038);
+  const skin=moulding(fender,rows,[0,1,0],f.paint,f.black,.0038);
+  panelPrint(skin,f.brandWatermark,[.98,.711,0],[.64,.77,0],.126);
   for(const s of [-1,1]){
+    panelPrint(skin,f.brandPrint,[.611,.498,.25*s],[0,0,s],.128);
+    panelPrint(skin,f.brandWatermark,[.746,.479,.25*s],[0,0,s],.079);
     const stay=assembly((s===1?"Sağ":"Sol")+" çamurluk mesnedi",[.37,.085,.23*s],1);
     tube(stay,f.darkAlloy,[[.525,.484,.078*s],[.543,.457,.074*s],[.55,.427,.068*s]],.006);
     fixing(assembly,f,"Çamurluk montaj cıvatası",[.539,.455,.079*s],[0,0,s],[.48,.104,.31*s],.0047);

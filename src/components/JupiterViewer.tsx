@@ -48,15 +48,19 @@ export default function JupiterViewer() {
       started = true;
       try {
         if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" })) return;
-        const photo = new Image();
-        photo.src = "/images/jupiter-optics.webp";
-        const [engine, lighting, opticsAtlas] = await Promise.all([
+        const image = (src: string) => {
+          const asset = new Image();
+          asset.src = src;
+          return asset.decode().then(() => asset).catch(() => undefined);
+        };
+        const [engine, lighting, opticsAtlas, brandDecal] = await Promise.all([
           import("./jupiter/viewer"),
           fetch("/images/jupiter-studio.hdr", { signal: abort.signal }).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null),
-          photo.decode().then(() => photo).catch(() => undefined),
+          image("/images/jupiter-optics.webp"),
+          image("/images/efe-motor-decal.webp"),
         ]);
         if (!active) return;
-        const viewer = engine.createJupiterViewer(canvas, stage, motion.matches, setPlaying, showPoster, lighting, opticsAtlas);
+        const viewer = engine.createJupiterViewer(canvas, stage, motion.matches, setPlaying, showPoster, lighting, opticsAtlas, brandDecal);
         if (!viewer) return;
         controlsRef.current = viewer;
         viewer.setVisible(inView && !document.hidden);
@@ -129,6 +133,8 @@ export default function JupiterViewer() {
     };
   }, [expanded]);
 
+  useEffect(() => { controlsRef.current?.refreshFrame(); }, [enlarged]);
+
   async function toggleSize() {
     const figure = figureRef.current;
     if (!figure) return;
@@ -168,7 +174,8 @@ export default function JupiterViewer() {
     const dx = event.clientX - gesture.lastX;
     gesture.lastX = event.clientX;
     ignoreClick.current = true;
-    controlsRef.current?.rotate(dx * Math.PI * 1.7 / event.currentTarget.clientWidth);
+    const { clientWidth, clientHeight } = event.currentTarget;
+    controlsRef.current?.rotate(dx * Math.PI * 1.7 / Math.min(clientWidth, clientHeight * 1.48));
   }
 
   return (
@@ -187,7 +194,7 @@ export default function JupiterViewer() {
         onPointerCancel={() => { drag.current = null; }}>
         <img className="jupiter-poster" src="/images/jupiter-125-poster.webp"
           srcSet="/images/jupiter-125-poster-sm.webp 760w, /images/jupiter-125-poster.webp 1100w"
-          sizes="(max-width: 760px) 91vw, (max-width: 1440px) 50vw, 700px"
+          sizes="(max-width: 760px) 100vw, (max-width: 1100px) and (orientation: portrait) 100vw, (max-width: 1440px) 86vw, 1100px"
           alt="TVS Jupiter 125 Disc scooter’ın temsili modeli, sol ön görünüm"
           width="1100" height="744" fetchPriority="high" draggable={false} />
         <canvas ref={canvasRef} className="jupiter-canvas" aria-hidden="true" />

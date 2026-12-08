@@ -1,4 +1,5 @@
 import * as T from "three";
+import { panelPrint } from "./livery";
 import { cover, loft, mesh, oval, rod, tube, type Finishes, type Point } from "./surfaces";
 import type { AssemblyFactory as Assembly } from "./exterior";
 type LensPoint = [number, number];
@@ -50,10 +51,11 @@ function buildHead(assembly: Assembly, f: Finishes) {
         z + u * spread * (.045 + .028 * wing)];
     });
   }
-  mesh(nose, contours([lensRing(1.014, -.004), lensRing(1.035, -.001),
+  const skin=mesh(nose, contours([lensRing(1.014, -.004), lensRing(1.035, -.001),
     fairingRing(.32, .006, .003, .008), fairingRing(.93, .038, .014, .024),
     fairingRing(1.03, .083, .017, .035), fairingRing(.94, .116, .009, .03),
     fairingRing(.88, .123, .004, .026)]), f.paint);
+  for(const s of [-1,1]) panelPrint(skin,f.brandWatermark,[.335,1.059,.34*s],[0,0,s],.073);
 
   const cowling = assembly("Gidon arka muhafazası", [-.16, .37, .06], 0);
   mesh(cowling, contours([fairingRing(.88, .124, .004, .026),

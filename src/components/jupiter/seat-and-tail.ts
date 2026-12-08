@@ -1,6 +1,7 @@
 import * as T from "three";
 import { cover, facePoint, loft, mesh, oval, rod, skinPatch, storageWell, tube, v, type Finishes, type Point, type Section } from "./surfaces";
 import { fixing, handed, inscription, moulding, wiring, type AssemblyFactory } from "./exterior";
+import { panelPrint } from "./livery";
 
 // Profile digitised against the wheel centres in the supplied orange side view.
 // Variables are station, lower seam, top deck and half-width of the cushion.
@@ -118,6 +119,11 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
       return profile.map(p=>handed(p,s));
     });
     const panel=moulding(flank,rows,[0,0,s],f.paint,f.black);
+    // Two aligned print bands leave the separate factory badge visible in the centre.
+    panelPrint(panel,f.brandPrint,[-.51,.623,.39*s],[0,0,s],.19);
+    for (const [x,y,w] of [[-.737,.635,.139],[-.323,.535,.139],[-.585,.487,.139]]) {
+      panelPrint(panel,f.brandWatermark,[x,y,.39*s],[0,0,s],w);
+    }
     for(const [x,y,z] of [[-.88,.615,.16],[-.6,.67,.195],[-.19,.456,.155]]){
       rod(flank,f.black,[x,y,(z-.003)*s],[x,y,(z-.021)*s],.007,.008);
       fixing(assembly,f,side+" grenaj vidası",[x,y,(z-.018)*s],[0,0,-s],[-.22+(x+.5)*.54,.13,.71*s],.004);
@@ -149,7 +155,8 @@ function buildRearBody(assembly:AssemblyFactory,f:Finishes) {
     [[-.805,.707,-.166],[-.828,.729,-.102],[-.833,.742,0],[-.828,.729,.102],[-.805,.707,.166]],
     [[-.736,.715,-.167],[-.758,.742,-.11],[-.764,.758,0],[-.758,.742,.11],[-.736,.715,.167]],
   ];
-  moulding(tail,tailDeck,[0,1,0],f.paint,f.black,.0032);
+  const tailTop=moulding(tail,tailDeck,[0,1,0],f.paint,f.black,.0032);
+  panelPrint(tailTop,f.brandWatermark,[-.855,1.05,0],[0,1,0],.13);
   const grab=assembly("Döküm yolcu tutamağı",[-.29,.39,.075],0);
   for(const s of [-1,1]){
     const outline=[

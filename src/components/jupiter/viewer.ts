@@ -7,6 +7,7 @@ import { prepareModel, type PoseEnvelope } from "./viewer-batches";
 export type JupiterControls = {
   rotate: (radians: number) => void;
   togglePlayback: () => void;
+  refreshFrame: () => void;
   setVisible: (value: boolean) => void;
   setReducedMotion: (value: boolean) => void;
   dispose: () => void;
@@ -118,19 +119,19 @@ ${shader.fragmentShader}`.replace("#include <tonemapping_fragment>", `
   };
 }
 
-function addScan(material: THREE.MeshStandardMaterial, progress: { value: number }, viewport: { value: THREE.Vector2 }) {
+function addScan(material: THREE.MeshStandardMaterial, progress: { value: number }, frame: { value: THREE.Vector4 }) {
   const previous = material.onBeforeCompile;
   const previousKey = material.customProgramCacheKey();
   material.customProgramCacheKey = () => previousKey + "/jupiter-inspection-light";
   material.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer);
     shader.uniforms.uJupiterScan = progress;
-    shader.uniforms.uJupiterViewport = viewport;
+    shader.uniforms.uJupiterScanFrame = frame;
     shader.fragmentShader = `uniform float uJupiterScan;
-uniform vec2 uJupiterViewport;
+uniform vec4 uJupiterScanFrame;
 ${shader.fragmentShader}`.replace("#include <opaque_fragment>", `
     if (uJupiterScan > -1.0) {
-      vec2 scanUV = gl_FragCoord.xy / uJupiterViewport;
+      vec2 scanUV = (gl_FragCoord.xy - uJupiterScanFrame.xy) / uJupiterScanFrame.zw;
       float diagonal = (scanUV.x + (1.0 - scanUV.y) * 0.68) / 1.68;
       float distanceToLight = abs(diagonal - uJupiterScan);
       float softBand = 1.0 - smoothstep(0.003, 0.032, distanceToLight);
@@ -189,6 +190,7 @@ export function createJupiterViewer(
   onFailure: () => void,
   studioData: ArrayBuffer | null,
   opticsAtlas?: HTMLImageElement,
+  brandDecal?: HTMLImageElement,
 ): JupiterControls | null {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   if (!context) return null;
@@ -240,7 +242,7 @@ export function createJupiterViewer(
     scene.environmentIntensity = .92;
     scene.environmentRotation.y = -.36;
     scene.add(pivot);
-    const { root, parts } = createJupiterModel(opticsAtlas);
+    const { root, parts } = createJupiterModel(opticsAtlas, brandDecal);
     pivot.add(root);
     const weights = { value: new THREE.Vector4(0, 0, 0, 0) };
     const prepared = prepareModel(root, parts, weights);
@@ -291,6 +293,7 @@ export function createJupiterViewer(
     scene.add(key, key.target, rim, bounce);
 
     const scan = { value: -2 };
+    const scanFrame = { value: new THREE.Vector4(0, 0, 1, 1) };
     const paintMaterials = new Set<THREE.MeshStandardMaterial>();
     root.traverse(object => {
       if (!(object instanceof THREE.Mesh)) return;
@@ -298,9 +301,10 @@ export function createJupiterViewer(
         if (material instanceof THREE.MeshStandardMaterial) paintMaterials.add(material);
       }
     });
-    for (const material of paintMaterials) addScan(material, scan, viewport);
+    for (const material of paintMaterials) addScan(material, scan, scanFrame);
 
     let distances: number[] = [];
+    let fitAspect = 1;
     let fittedYaw = NaN;
     let amount = 0;
     let seconds = 0;
@@ -313,7 +317,7 @@ export function createJupiterViewer(
     function draw() {
       if (fittedYaw !== pivot.rotation.y) {
         fittedYaw = pivot.rotation.y;
-        distances = envelopes.map(pose => cameraFrame(pose, camera.fov, camera.aspect, fittedYaw));
+        distances = envelopes.map(pose => cameraFrame(pose, camera.fov, fitAspect, fittedYaw));
       }
       const phase = Math.min(3, Math.floor(amount * 4));
       const blend = weights.value.getComponent(phase);
@@ -380,13 +384,23 @@ export function createJupiterViewer(
     function resize() {
       const width = Math.max(1, Math.round(stage.clientWidth));
       const height = Math.max(1, Math.round(stage.clientHeight));
-      const dpr = Math.min(window.devicePixelRatio || 1, compactBudget ? 1.4 : 1.65,
-        Math.sqrt((compactBudget ? 600000 : 900000) / (width * height)));
-      renderer.setPixelRatio(dpr);
+      const style = getComputedStyle(stage);
+      const center = parseFloat(style.getPropertyValue("--jupiter-center")) || .5;
+      const room = parseFloat(style.getPropertyValue("--jupiter-room")) || .96;
+      const usableWidth = width * room;
+      const dpr = Math.min(window.devicePixelRatio || 1, compactBudget ? 1.5 : 1.75,
+        Math.sqrt((compactBudget ? 950000 : 2550000) / (width * height)));
+      if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       renderer.getDrawingBufferSize(viewport.value);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
+      // Move the principal point without changing the scooter's viewing angle.
+      // Optical zoom on narrow screens also preserves the perspective of the poster.
+      camera.zoom = Math.min(1, usableWidth / height);
+      fitAspect = usableWidth / (height * camera.zoom);
+      camera.setViewOffset(width, height, (.5 - center) * width, 0, width, height);
+      const scanHeight = viewport.value.y * camera.zoom;
+      const scanWidth = Math.min(viewport.value.x * room, scanHeight);
+      scanFrame.value.set(viewport.value.x * center - scanWidth / 2, (viewport.value.y - scanHeight) / 2, scanWidth, scanHeight);
       fittedYaw = NaN;
       dirty = true;
       schedule();
@@ -399,6 +413,7 @@ export function createJupiterViewer(
     onPlaybackChange(playing);
 
     return {
+      refreshFrame: resize,
       rotate(radians) {
         pivot.rotation.y += radians;
         renderer.shadowMap.needsUpdate = true;

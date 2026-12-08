@@ -1,6 +1,7 @@
 import * as T from "three";
 import { loft, mesh, oval, rod, tube, type Finishes, type Point } from "./surfaces";
 import { fixing, moulding, type AssemblyFactory } from "./exterior";
+import { panelPrint } from "./livery";
 
 export function buildFloor(assembly:AssemblyFactory,f:Finishes) {
   const deck=assembly("Ayak basma tablası",[.012,-.11,-.33],0);
@@ -32,7 +33,9 @@ export function buildFloor(assembly:AssemblyFactory,f:Finishes) {
         [x,top-h*.28,(w+.002+crest)*s],[x,low+h*.36,(w-.006)*s],
         [x,low+.005,(w-.028)*s],[x,low,(w-.041)*s]] as Point[];
     });
-    moulding(skirt,sideRows,[0,0,s],f.paint,f.black);
+    const skin=moulding(skirt,sideRows,[0,0,s],f.paint,f.black);
+    panelPrint(skin,f.brandWatermark,[-.057,.25,.34*s],[0,0,s],.13);
+    panelPrint(skin,f.brandWatermark,[.148,.245,.34*s],[0,0,s],.13);
     const pivot=assembly(name+" yolcu basamak mesnedi",[-.16,.015,.41*s],1);
     rod(pivot,f.darkAlloy,[-.384,.354,.163*s],[-.384,.354,.185*s],.019,.017);
     const peg=assembly(name+" katlanır yolcu basamağı",[-.14,.08,.565*s],1);

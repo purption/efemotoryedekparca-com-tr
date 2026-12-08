@@ -1,3 +1,5 @@
+:root { --masthead-row-height: 76px; }
+
 .masthead {
   position: relative;
   z-index: 10;
@@ -11,7 +13,7 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1.75rem;
-  min-height: 76px;
+  min-height: var(--masthead-row-height);
 }
 
 .masthead-brand,
@@ -143,10 +145,10 @@
 }
 
 @media (max-width: 900px) {
+  :root { --masthead-row-height: 66px; }
   .masthead-row {
     grid-template-columns: 1fr auto auto;
     gap: .55rem;
-    min-height: 66px;
   }
 
   .masthead-brand img { width: 126px; }
@@ -194,7 +196,8 @@
 }
 
 @media (max-width: 480px) {
-  .masthead-row { min-height: 63px; gap: .35rem; }
+  :root { --masthead-row-height: 63px; }
+  .masthead-row { gap: .35rem; }
   .masthead-brand img { width: 112px; }
   .masthead-store { min-height: 40px; gap: .45rem; padding-inline: .75rem; font-size: .9rem; }
   .colophon-main { column-gap: 1rem; }

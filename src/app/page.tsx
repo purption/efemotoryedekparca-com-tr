@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     type: "website", locale: "tr_TR", siteName: business.name, url: "/", title, description,
-    images: [{ url: "/images/jupiter-125-social.webp", width: 1200, height: 630, alt: "TVS Jupiter 125" }],
+    images: [{ url: "/images/jupiter-125-social.webp", width: 1200, height: 630, alt: "Grenajlarında Efe Motor logoları bulunan beyaz TVS Jupiter 125" }],
   },
 };
 
@@ -37,7 +37,7 @@ export default function Home() {
       url: siteOrigin, logo: siteOrigin + "/brands/logo.webp", telephone: business.phoneHref.slice(4),
     }) }} />
     <section className="hero" aria-labelledby="hero-title">
-      <div className="shell hero-inner">
+      <div className="hero-inner">
         <div className="hero-copy">
           <p className="hero-eyebrow">Motosiklet yedek parça</p>
           <h1 id="hero-title">TVS Jupiter <em>125</em></h1>
