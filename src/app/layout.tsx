@@ -16,7 +16,7 @@ import { siteOrigin } from "@/data/site";
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin),
   title: { default: "Efe Motor | Motosiklet Yedek Parçaları", template: "%s | Efe Motor" },
-  description: "Motosiklet yedek parçalarını marka, model ve parça grubuna göre inceleyin. Güncel fiyat ve stok bilgilerini Efe Motor mağazasında görebilirsiniz.",
+  description: "Motosiklet yedek parçalarını markalara ve parça gruplarına göre inceleyin. Güncel fiyat ve stok bilgilerine Efe Motor mağazasında ulaşın.",
   openGraph: { siteName: "Efe Motor Yedek Parça", type: "website", locale: "tr_TR", images: [{ url: "/images/sport.webp", width: 1760, height: 640, alt: "Efe Motor motosiklet yedek parça kataloğu" }] },
   icons: { icon: "/icon.png" },
 };

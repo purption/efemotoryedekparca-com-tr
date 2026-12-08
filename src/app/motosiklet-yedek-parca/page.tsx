@@ -1,66 +1,51 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import CatalogSearch, { type SearchEntry } from "@/components/CatalogSearch";
-import { categories, catalogPath, categoryPath, partPath } from "@/data/catalog";
-import { brands, modelPath } from "@/data/brands";
-import modelParts from "@/data/model-parts.json";
-import { CatalogNav } from "./_components/CatalogNav";
+import { Store } from "lucide-react";
+import { categories, catalogPath } from "@/data/catalog";
+import { categoryStoreUrl } from "@/data/catalog-store";
+import "../catalog.css";
 
 export const metadata: Metadata = {
-  title: "Motosiklet Yedek Parça Kataloğu",
-  description: "Motor, fren, elektrik ve aktarma parçalarını motosiklet yedek parça kataloğunda inceleyin. Parça adı, model veya referans koduyla arama yapın.",
+  title: "Yedek Parça",
+  description: "Motor aksamları, fren, zincir, dişli, elektrik ve diğer motosiklet yedek parça gruplarını inceleyin. İlgili grubu Efe Motor mağazasında açın.",
   alternates: { canonical: catalogPath + "/" },
 };
 
-const exampleParts: Record<string, Record<string, string[]>> = modelParts;
-const entries: SearchEntry[] = [
-  ...categories.flatMap(category => [
-    { label: category.name, href: categoryPath(category) },
-    ...category.parts.map(part => ({
-      label: part.name, group: category.name, href: partPath(category, part), keywords: part.examples,
-    })),
-  ]),
-  ...brands.flatMap(brand => [
-    { label: brand.name, group: "Marka", href: `/markalar/${brand.slug}/` },
-    ...brand.models.map(model => ({
-      label: `${brand.name} ${model}`, group: "Model", href: modelPath(brand, model),
-      keywords: exampleParts[brand.slug]?.[model],
-    })),
-  ]),
-];
-
-export default function CatalogPage() {
+export default function PartsPage() {
   return (
-    <main id="icerik" className="catalog-page">
+    <main id="icerik" className="catalog-hub hub-parts">
       <div className="shell">
-        <CatalogNav />
-        <header className="catalog-heading">
-          <h1>Motosiklet yedek parça kataloğu</h1>
-          <p>İhtiyacınız olan parçayı adıyla arayın veya parça gruplarını inceleyin.</p>
+        <header className="hub-parts-intro">
+          <h1>Yedek Parça</h1>
+          <p>Aradığınız parça grubunu seçin. Ürünleri, güncel fiyatları ve stok durumunu mağazada görebilirsiniz.</p>
         </header>
-        <CatalogSearch entries={entries}>
-          <section aria-labelledby="catalog-groups">
-            <div className="catalog-section-head">
-              <h2 id="catalog-groups">Parça grupları</h2>
-              <span>{categories.length} kategori</span>
-            </div>
-            <div className="catalog-feature-grid">
-              {categories.filter(group => group.image).map(group => (
-                <Link key={group.slug} href={categoryPath(group)} className="catalog-feature">
-                  <img src={group.image} alt="" width="480" height="270" loading="lazy"/>
+        <ul className="hub-feature-grid" aria-label="Öne çıkan parça grupları">
+          {categories.filter(group => group.image).map(group => (
+            <li key={group.slug}>
+              <a className="hub-feature-card" href={categoryStoreUrl(group)} aria-label={`${group.name} koleksiyonunu mağazada incele`}>
+                <div className="hub-part-photo">
+                  <img src={group.image} width="640" height="480" alt="" />
+                </div>
+                <div className="hub-card-caption">
+                  <h2>{group.name}</h2><Store size={18} aria-hidden="true" />
+                </div>
+                <p>{group.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <section className="hub-more-parts" aria-labelledby="hub-more-title">
+          <h2 id="hub-more-title">Diğer parça grupları</h2>
+          <ul className="hub-collection-list">
+            {categories.filter(group => !group.image).map(group => (
+              <li key={group.slug}>
+                <a href={categoryStoreUrl(group)}>
                   <div><h3>{group.name}</h3><p>{group.description}</p></div>
-                </Link>
-              ))}
-            </div>
-            <div className="catalog-group-grid">
-              {categories.filter(group => !group.image).map(group => (
-                <Link key={group.slug} href={categoryPath(group)} className="catalog-group" prefetch={false}>
-                  <h3>{group.name}</h3><p>{group.description}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        </CatalogSearch>
+                  <Store size={17} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </main>
   );

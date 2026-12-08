@@ -24,9 +24,9 @@ Canonical adresleri ve site haritası varsayılan olarak `https://efemotoryedekp
 
 ## İçerik
 
-Markalar bölümü, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Her modelin kendi tanıtım adresi vardır. Örneğin `/tvs-jupiter-yedek-parca-110cc-125cc/` sayfasındaki mağaza düğmesi 110 cc ve 125 cc parçalarının bulunduğu koleksiyonu açar. Önceki `/markalar/[marka]/[model]/` adresleri yeni tanıtım sayfalarına yönlendirir.
+Site Ana sayfa, Yedek Parça, Markalar, Hakkımızda ve İletişim sayfalarından oluşur. Ana sayfadaki Jupiter düğmesi Efe Motor mağazasında 110 ve 125 cc parçalarının koleksiyonunu açar.
 
-Model koleksiyonlarının bağlantıları `src/data/model-store.ts`, parça gruplarının mağaza bağlantıları `src/data/catalog-store.ts` içindedir. Kategori açıklamaları `src/data/catalog.ts` ve modele göre parça örnekleri `src/data/model-parts.json` dosyalarındadır. İletişim bilgileri `src/data/business.ts` dosyasından yönetilir.
+Markalar ve mağaza koleksiyonları `src/data/brands.ts` dosyasındadır. Yedek parça grupları `src/data/catalog.ts`, mağaza adresleri `src/data/catalog-store.ts` ve iletişim bilgileri `src/data/business.ts` dosyasından yönetilir.
 
 ## Jupiter 125 modeli
 

@@ -2,67 +2,67 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
-import { Menu, Search, Store, X } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { Menu, Store, X } from "lucide-react";
 import { business } from "@/data/business";
-
-const pages = [
-  ["/", "Ana Sayfa"],
-  ["/motosiklet-yedek-parca/", "Yedek Parçalar"],
-  ["/markalar/", "Markalar"],
-  ["/hakkimizda/", "Hakkımızda"],
-  ["/iletisim/", "İletişim"],
-] as const;
+import { navigation } from "@/data/navigation";
+import "./navigation.css";
 
 export default function SiteHeader() {
-  const path = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const searchDialog = useRef<HTMLDialogElement>(null);
-  const searchInput = useRef<HTMLInputElement>(null);
+  const pathname = usePathname().replace(/\/$/, "") || "/";
+  const menu = useRef<HTMLDetailsElement>(null);
 
-  function openSearch() {
-    setMenuOpen(false);
-    searchDialog.current?.showModal();
-    searchInput.current?.focus();
+  function closeMenu() {
+    if (menu.current?.open) menu.current.open = false;
   }
 
-  function navItems() {
-    return pages.map(([href, name]) => {
-      const active = href === "/" ? path === "/" : path.startsWith(href.slice(0, -1));
-      return <Link prefetch={false} key={href} href={href} className={active ? "is-current" : undefined}
-        aria-current={path === href ? "page" : active ? "location" : undefined}
-        onClick={() => setMenuOpen(false)}>{name}</Link>;
-    });
-  }
+  useEffect(() => {
+    closeMenu();
+  }, [pathname]);
+
+  useEffect(() => {
+    function handleOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !menu.current?.contains(event.target)) closeMenu();
+    }
+    document.addEventListener("pointerdown", handleOutside);
+    return () => document.removeEventListener("pointerdown", handleOutside);
+  }, []);
+
+  const links = navigation.map(({ href, label }) => (
+    <Link key={href} href={href} prefetch={false} onClick={closeMenu}
+      aria-current={pathname === (href.replace(/\/$/, "") || "/") ? "page" : undefined}>
+      {label}
+    </Link>
+  ));
 
   return (
-    <header className="site-header">
-      <div className="header-main shell">
-        <Link prefetch={false} className="header-logo" href="/" aria-label="Efe Motor Yedek Parça ana sayfa" onClick={() => setMenuOpen(false)}>
+    <header className="masthead">
+      <div className="shell masthead-row">
+        <Link className="masthead-brand" href="/" prefetch={false} aria-label="Efe Motor ana sayfa" onClick={closeMenu}>
           <img src="/brands/logo.webp" width="150" height="54" alt="Efe Motor Yedek Parça" />
         </Link>
-        <nav className="desktop-nav" aria-label="Ana menü">{navItems()}</nav>
-        <div className="header-actions">
-          <button type="button" className="search-trigger" onClick={openSearch} aria-label="Katalogda parça ara" aria-haspopup="dialog"><Search size={21} /></button>
-          <a className="button primary header-store" href={business.storeUrl}><Store size={17} aria-hidden="true" /> Mağazaya git</a>
-          <button type="button" className="menu-trigger" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
-        </div>
+        <nav className="masthead-pages" aria-label="Ana menü">{links}</nav>
+        <a className="masthead-store" href={business.storeUrl}>
+          <Store size={17} strokeWidth={1.8} aria-hidden="true" /> Mağazaya git
+        </a>
+        <details className="masthead-disclosure" ref={menu}
+          onBlur={event => {
+            if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) closeMenu();
+          }}
+          onKeyDown={event => {
+            if (event.key === "Escape" && event.currentTarget.open) {
+              event.preventDefault();
+              closeMenu();
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}>
+          <summary aria-label="Ana menü" aria-controls="mobile-navigation">
+            <Menu size={23} strokeWidth={1.7} aria-hidden="true" />
+            <X size={22} strokeWidth={1.7} aria-hidden="true" />
+          </summary>
+          <nav className="masthead-mobile" id="mobile-navigation" aria-label="Mobil menü">{links}</nav>
+        </details>
       </div>
-      <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobil menü" hidden={!menuOpen}
-        onKeyDown={event => { if (event.key === "Escape") { setMenuOpen(false); document.querySelector<HTMLButtonElement>(".menu-trigger")?.focus(); } }}>
-        {navItems()}<a href={business.storeUrl}>Efe Motor mağazasına git</a>
-      </nav>
-      <dialog className="search-dialog" ref={searchDialog} aria-labelledby="search-title"
-        onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-        <div className="dialog-body">
-          <div className="dialog-title"><h2 id="search-title">Katalogda parça ara</h2><button type="button" aria-label="Aramayı kapat" onClick={() => searchDialog.current?.close()}><X /></button></div>
-          <form action="/motosiklet-yedek-parca/" method="get" className="search-form" role="search">
-            <label htmlFor="header-query">Parça, marka veya model adı</label>
-            <div><input id="header-query" ref={searchInput} type="search" name="q" placeholder="Örn. fren diski" maxLength={120} required />
-              <button type="submit" className="button primary"><Search size={17} /> Ara</button></div>
-          </form>
-        </div>
-      </dialog>
     </header>
   );
 }
