@@ -1,0 +1,240 @@
+.company-page {
+  padding-bottom: clamp(3.5rem, 8vw, 7rem);
+  background: #fff;
+  color: #191a1b;
+}
+
+.company-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  padding-block: 1.6rem;
+  color: #55585a;
+  font-size: .875rem;
+}
+
+.company-crumbs a { color: inherit; text-decoration: none; }
+.company-crumbs a:hover { text-decoration: underline; }
+.company-crumbs span[aria-hidden] { color: #8c8c8c; }
+
+.company-heading {
+  padding-block: clamp(1.5rem, 3vw, 3rem) clamp(2rem, 4.5vw, 4.25rem);
+}
+
+.company-page h1,
+.company-page h2 {
+  margin: 0;
+  font-family: var(--display), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.company-heading h1 {
+  text-transform: uppercase;
+  font-size: clamp(3.25rem, 7vw, 6.25rem);
+  letter-spacing: -.035em;
+}
+
+.company-heading > p {
+  max-width: 39rem;
+  margin: 1.1rem 0 0;
+  color: #505355;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  line-height: 1.55;
+}
+
+.contact-layout,
+.about-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: stretch;
+}
+
+.contact-primary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(1.65rem, 4vw, 3.25rem);
+  border-left: 5px solid #d62424;
+  background: #202122;
+  color: #fff;
+}
+
+.contact-chat-icon { margin-bottom: 1.3rem; }
+
+.contact-primary h2,
+.about-copy h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
+
+.contact-primary p,
+.contact-details p,
+.about-copy p {
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.contact-primary p { color: #e1e1e1; }
+.contact-primary .company-button { margin-top: 1.85rem; }
+
+.company-page .company-button {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  padding: .8rem 1.3rem;
+  background: #c82023;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+
+.company-page .company-button:hover { background: #af191c; }
+.company-page a:focus-visible { outline: 3px solid #f1544e; outline-offset: 4px; }
+
+.contact-details section {
+  padding-block: clamp(1.2rem, 2.3vw, 1.85rem);
+  border-top: 1px solid #d6d7d8;
+}
+.contact-details section:first-child { border-color: #202122; }
+.contact-details h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+
+.contact-number {
+  display: inline-block;
+  margin-block: .8rem .15rem;
+  color: #191a1b;
+  font-family: var(--display), "Arial Narrow", sans-serif;
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+}
+.contact-number:hover { color: #b91f23; }
+.contact-details p,
+.about-copy p { color: #4c5052; }
+
+.company-page .company-text-link {
+  display: inline-block;
+  color: #1b1c1d;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #cf2425;
+  text-underline-offset: .33em;
+  text-decoration-thickness: 2px;
+}
+.company-page .company-text-link:hover { color: #ae1a1e; }
+.contact-details .company-text-link { margin-top: 1rem; }
+
+.about-layout { align-items: center; }
+.about-photo {
+  position: relative;
+  min-height: 18rem;
+  height: 100%;
+  overflow: hidden;
+  background: #202122;
+}
+.about-photo img { object-fit: cover; object-position: 77% center; }
+.about-copy { padding-block: 1.65rem; border-top: 1px solid #202122; }
+.about-actions { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: center; margin-top: 1.8rem; }
+
+@media (max-width: 720px) {
+  .contact-layout,
+  .about-layout { grid-template-columns: 1fr; gap: 1.8rem; }
+  .about-photo { min-height: 0; height: auto; aspect-ratio: 16/9; }
+  .company-crumbs { padding-block: 1.2rem; }
+}
+
+.brand-grid,
+.brand-models { display: grid; padding: 0; margin: 0; list-style: none; }
+.brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.brand-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  border: 1px solid #d6d7d8;
+  color: inherit;
+  text-decoration: none;
+}
+.brand-card:hover { border-color: #c82023; }
+.brand-logo {
+  display: grid;
+  min-height: 7rem;
+  padding: 1.3rem;
+  place-items: center;
+}
+.brand-logo img,
+.brand-heading-logo img { max-width: 100%; object-fit: contain; }
+.brand-card-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .8rem;
+  padding: .9rem 1.1rem;
+  border-top: 1px solid #e4e4e4;
+}
+.brand-card-text strong,
+.brand-models strong {
+  font-family: var(--display), "Arial Narrow", sans-serif;
+  font-size: 1.55rem;
+  font-weight: 650;
+}
+.brand-card-text > span { color: #535557; font-size: .875rem; }
+.brand-catalog-link { margin-top: 2rem; }
+
+.brand-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.brand-heading p {
+  max-width: 39rem;
+  margin: 1.1rem 0 0;
+  color: #505355;
+  font-size: clamp(1.1rem, 1.7vw, 1.3rem);
+  line-height: 1.55;
+}
+.brand-heading-logo {
+  display: grid;
+  width: clamp(10rem, 20vw, 17rem);
+  min-height: 8rem;
+  flex-shrink: 0;
+  padding: 1rem;
+  border: 1px solid #d6d7d8;
+  place-items: center;
+}
+.brand-model-section h2 { margin-bottom: 1.2rem; font-size: clamp(2rem, 4vw, 3rem); }
+.brand-models { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.75rem; }
+.brand-models a {
+  display: flex;
+  height: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .7rem;
+  padding: 1rem 0;
+  border-top: 1px solid #d6d7d8;
+  color: inherit;
+  text-decoration: none;
+}
+.brand-models a:hover { color: #b91f23; border-color: currentColor; }
+.brand-models a span { flex-shrink: 0; color: #a91a1d; font-size: .875rem; font-weight: 650; }
+
+@media (max-width: 900px) {
+  .brand-grid,
+  .brand-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .brand-heading { flex-direction: column-reverse; align-items: start; gap: 1.25rem; }
+  .brand-heading-logo { width: 8.5rem; min-height: 0; padding: .65rem; }
+  .brand-heading-logo img { height: 2.75rem; }
+  .brand-grid { gap: .65rem; }
+  .brand-card-text { padding: .65rem; }
+  .brand-logo { min-height: 5rem; padding: .6rem; }
+  .brand-logo img { height: 3.7rem; }
+  .brand-models { grid-template-columns: 1fr; }
+}
