@@ -1,4 +1,5 @@
 .jupiter-viewer {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -33,7 +34,7 @@
 .jupiter-drag-tip svg { color: #7bc6f5; }
 .jupiter-tools, .jupiter-rotation, .jupiter-tools button { display: inline-flex; align-items: center; justify-content: center; }
 .jupiter-tools { gap: .4rem; }
-.jupiter-viewer[data-ready="false"] .jupiter-tools { visibility: hidden; }
+.jupiter-viewer[data-ready="false"] :is(.jupiter-tools, .jupiter-scrub) { visibility: hidden; }
 .jupiter-rotation, .jupiter-tools > button { border: 1px solid #557086; background: #102033c9; }
 .jupiter-rotation span { color: #c6d9e7; font: 600 .9rem/1 var(--display), sans-serif; }
 .jupiter-tools button {
@@ -49,6 +50,53 @@
 .jupiter-tools button:hover { background: #20415d; color: #fff; }
 .jupiter-tools button:focus-visible, .jupiter-viewer-stage:focus-visible { outline: 2px solid #69c6ff; outline-offset: 2px; }
 .jupiter-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.jupiter-fullscreen {
+  position: absolute;
+  top: .25rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid #536c82;
+  background: #102033c9;
+  color: #f0f6fa;
+}
+.jupiter-fullscreen:hover { background: #20415d; }
+.jupiter-scrub { grid-column: 1/-1; margin-top: .65rem; min-width: 0; }
+.jupiter-scrub > div { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; font-size: .875rem; }
+.jupiter-scrub label { font-weight: 650; }
+.jupiter-scrub span { color: #bdceda; }
+.jupiter-scrub b { display: inline-block; min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; color: #79c9ff; }
+.jupiter-scrub input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 1.9rem;
+  margin: 0;
+  background: linear-gradient(#78c9ff, #78c9ff) left center no-repeat, linear-gradient(#597084, #597084) left center no-repeat;
+  cursor: pointer;
+}
+.jupiter-scrub input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 12px; height: 16px; border: 2px solid white; border-radius: 2px; background: #2998d9;
+}
+.jupiter-scrub input::-moz-range-thumb { width: 9px; height: 13px; border: 2px solid white; border-radius: 2px; background: #2998d9; }
+.jupiter-viewer:is(:fullscreen, [data-expanded="true"]) {
+  display: grid;
+  align-content: stretch;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: clamp(.75rem, 2vw, 2.4rem);
+  background: #14212e;
+}
+.jupiter-viewer[data-expanded="true"] {
+  position: fixed; inset: 0; z-index: 100; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: none;
+}
+.jupiter-viewer:is(:fullscreen, [data-expanded="true"]) .jupiter-viewer-stage {
+  height: 100%; max-height: none; aspect-ratio: auto;
+  background: radial-gradient(ellipse at 51% 50%, #a2abb0 0%, #87939b 43%, #5c6a76 80%, #43515e 100%);
+}
+.jupiter-viewer:is(:fullscreen, [data-expanded="true"]) .jupiter-fullscreen { inset: 1rem 1rem auto auto; }
 @media (max-width: 640px) {
   .jupiter-viewer { column-gap: .5rem; }
   .jupiter-tools { gap: .3rem; }
@@ -60,4 +108,5 @@
   .jupiter-caption { display: flex; align-items: center; justify-content: space-between; min-height: 1.75rem; gap: .55rem; }
   .jupiter-tools { justify-self: start; }
   .jupiter-tools button { min-height: 2.75rem; }
+  .jupiter-viewer:is(:fullscreen, [data-expanded="true"]) { grid-template-rows: minmax(0,1fr) auto auto auto; }
 }

@@ -34,7 +34,7 @@ export default function Home() {
         <div className="hero-copy">
           <div className="kicker hero-kicker"><i aria-hidden="true" /> MOTOSİKLET YEDEK PARÇA REHBERİ</div>
           <h1 id="hero-title">TVS JUPITER <em>125</em></h1>
-          <p>Jupiter’in gövdesini, frenlerini ve aktarma sistemini üç boyutlu inceleyin. Modelinize ait parçaları Efe Motor mağazasında karşılaştırın.</p>
+          <p>Jupiter 125’i döndürün. Kaportadan piston segmanlarına kadar parçaları adım adım inceleyin. Modelinize uygun yedek parçaları Efe Motor mağazasında bulun.</p>
           <div className="hero-actions">
             <a className="button primary" href={modelStoreUrl(tvs, "Jupiter")}><Store size={17} aria-hidden="true" />Mağazada parçaları gör</a>
             <Link prefetch={false} className="button glass" href={modelPath(tvs, "Jupiter")}><BookOpen size={17} aria-hidden="true" />Jupiter rehberi</Link>

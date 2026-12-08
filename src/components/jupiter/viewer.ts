@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { createJupiterModel } from "./model";
+import { prepareModel, type PoseEnvelope } from "./viewer-batches";
 
-export type JupiterState = { playing: boolean; separated: boolean };
+export type JupiterState = { playing: boolean; separated: boolean; percent: number; partCount: number };
 export type JupiterControls = {
   rotate: (radians: number) => void;
   toggleParts: () => void;
   togglePlayback: () => void;
+  seek: (percent: number) => void;
   setVisible: (value: boolean) => void;
   setReducedMotion: (value: boolean) => void;
   dispose: () => void;
@@ -15,10 +18,10 @@ export type JupiterControls = {
 const scanStart = 2.4;
 const scanDuration = .82;
 const openStart = 3.9;
-const moveDuration = 1.8;
-const closeStart = 8.55;
-const loopDuration = 12.6;
-const viewDirection = new THREE.Vector3(.52, .28, 1).normalize();
+const moveDuration = 5.6;
+const closeStart = openStart + moveDuration + 3;
+const loopDuration = closeStart + moveDuration + 2;
+const viewDirection = new THREE.Vector3(.95, .255, -1).normalize();
 
 function smooth(value: number) {
   const t = THREE.MathUtils.clamp(value, 0, 1);
@@ -27,8 +30,8 @@ function smooth(value: number) {
 
 function separationAt(seconds: number) {
   if (seconds < openStart) return 0;
-  if (seconds < closeStart) return smooth((seconds - openStart) / moveDuration);
-  return 1 - smooth((seconds - closeStart) / moveDuration);
+  if (seconds < closeStart) return THREE.MathUtils.clamp((seconds - openStart) / moveDuration, 0, 1);
+  return 1 - THREE.MathUtils.clamp((seconds - closeStart) / moveDuration, 0, 1);
 }
 
 // Let both the GPU and the animation clock sleep through stationary portions of the loop.
@@ -59,6 +62,32 @@ function studioEnvironment(renderer: THREE.WebGLRenderer) {
   }
 }
 
+function photographedEnvironment(renderer: THREE.WebGLRenderer, data: ArrayBuffer) {
+  const source = new HDRLoader().setDataType(THREE.FloatType).parse(data);
+  if (!source.data || !source.width || !source.height) throw new Error("Geçersiz stüdyo görüntüsü");
+  // The photographed softboxes peak around 66 in linear light. Meter only those
+  // emitters so clear lenses retain their etched detail and the room's black flags.
+  const pixels = source.data;
+  const half = new Uint16Array(pixels.length);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const luma = .2126 * pixels[i] + .7152 * pixels[i + 1] + .0722 * pixels[i + 2];
+    const excess = Math.max(0, luma - 2.4);
+    const gain = excess ? (2.4 + excess / (1 + excess / 5.8)) / luma : 1;
+    for (let c = 0; c < 3; c++) half[i + c] = THREE.DataUtils.toHalfFloat(pixels[i + c] * gain);
+    half[i + 3] = 0x3c00;
+  }
+  const texture = new THREE.DataTexture(half, source.width, source.height, THREE.RGBAFormat, THREE.HalfFloatType);
+  texture.colorSpace = THREE.LinearSRGBColorSpace;
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  texture.flipY = true;
+  texture.minFilter = THREE.LinearFilter;
+  texture.magFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  const generator = new THREE.PMREMGenerator(renderer);
+  try { return generator.fromEquirectangular(texture); }
+  finally { texture.dispose(); generator.dispose(); }
+}
+
 function contactShadow() {
   const surface = document.createElement("canvas");
   surface.width = 128;
@@ -66,7 +95,7 @@ function contactShadow() {
   const context = surface.getContext("2d");
   if (!context) return;
   const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gradient.addColorStop(0, "rgba(0,0,0,.75)");
+  gradient.addColorStop(0, "rgba(0,0,0,.96)");
   gradient.addColorStop(.55, "rgba(0,0,0,.32)");
   gradient.addColorStop(1, "rgba(0,0,0,0)");
   context.fillStyle = gradient;
@@ -79,14 +108,15 @@ function contactShadow() {
   return plane;
 }
 
-function fadeShadowEdges(material: THREE.Material, viewport: { value: THREE.Vector2 }) {
+function fadeShadowEdges(material: THREE.Material, viewport: { value: THREE.Vector2 }, closeContact = false) {
+  material.customProgramCacheKey = () => closeContact ? "tyre-contact-edge" : "studio-shadow-edge";
   material.onBeforeCompile = shader => {
     shader.uniforms.uShadowViewport = viewport;
     shader.fragmentShader = `uniform vec2 uShadowViewport;
 ${shader.fragmentShader}`.replace("#include <tonemapping_fragment>", `
       vec2 shadowUV = gl_FragCoord.xy / uShadowViewport;
       vec2 edge = min(shadowUV, 1.0 - shadowUV);
-      gl_FragColor.a *= smoothstep(0.01, 0.13, edge.y) * smoothstep(0.01, 0.1, edge.x);
+      gl_FragColor.a *= smoothstep(0.01, ${closeContact ? "0.032" : "0.13"}, edge.y) * smoothstep(0.01, 0.1, edge.x);
       #include <tonemapping_fragment>`);
   };
 }
@@ -117,37 +147,7 @@ ${shader.fragmentShader}`.replace("#include <opaque_fragment>", `
   };
 }
 
-function modelEnvelope(root: THREE.Object3D) {
-  root.updateWorldMatrix(true, true);
-  const bounds = new THREE.Box3().setFromObject(root);
-  const size = bounds.getSize(new THREE.Vector3());
-  // Tight cross sections retain the silhouette of the wheels and mirrors.
-  // Their corners can be projected during a drag without revisiting the full mesh.
-  const slices = new Map<number, THREE.Box3>();
-  const position = new THREE.Vector3();
-  root.traverse(object => {
-    if (!(object instanceof THREE.Mesh)) return;
-    const points = object.geometry.getAttribute("position");
-    for (let i = 0; i < points.count; i++) {
-      position.fromBufferAttribute(points, i).applyMatrix4(object.matrixWorld);
-      const column = Math.min(15, Math.floor((position.x - bounds.min.x) / size.x * 16));
-      const row = Math.min(9, Math.floor((position.y - bounds.min.y) / size.y * 10));
-      const key = row * 16 + column;
-      let box = slices.get(key);
-      if (!box) { box = new THREE.Box3(); slices.set(key, box); }
-      box.expandByPoint(position);
-    }
-  });
-  const corners: THREE.Vector3[] = [];
-  for (const box of slices.values()) {
-    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) {
-      for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z));
-    }
-  }
-  return { corners, centerY: (bounds.min.y + bounds.max.y) * .5, groundY: bounds.min.y };
-}
-
-function cameraFrame(envelope: ReturnType<typeof modelEnvelope>, verticalFov: number, aspect: number, yaw: number) {
+function cameraFrame(envelope: PoseEnvelope, verticalFov: number, aspect: number, yaw: number) {
   const sinPitch = viewDirection.y;
   const cosPitch = Math.sqrt(1 - sinPitch * sinPitch);
   const azimuth = Math.atan2(viewDirection.x, viewDirection.z) - yaw;
@@ -190,15 +190,19 @@ export function createJupiterViewer(
   reducedMotion: boolean,
   onState: (state: JupiterState) => void,
   onFailure: () => void,
+  studioData: ArrayBuffer | null,
+  opticsAtlas?: HTMLImageElement,
 ): JupiterControls | null {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   if (!context) return null;
   const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
+  const compactBudget = window.matchMedia("(pointer: coarse)").matches || navigator.hardwareConcurrency <= 4;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(33, 1, .025, 35);
+  const camera = new THREE.PerspectiveCamera(29, 1, .025, 40);
   const pivot = new THREE.Group();
-  const key = new THREE.DirectionalLight(0xfff6e9, 2.15);
+  const key = new THREE.DirectionalLight(0xfff6e9, 1.75);
   let env: THREE.WebGLRenderTarget | undefined;
+  let depth: THREE.MeshDepthMaterial | undefined;
   let resizeObserver: ResizeObserver | undefined;
   let frameId = 0;
   let holdTimer = 0;
@@ -213,6 +217,7 @@ export function createJupiterViewer(
     canvas.removeEventListener("webglcontextlost", contextLost);
     disposeMeshes(scene);
     key.shadow.dispose();
+    depth?.dispose();
     env?.dispose();
     scene.clear();
     renderer.dispose();
@@ -223,50 +228,69 @@ export function createJupiterViewer(
   try {
     renderer.setClearColor(0, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.07;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.10;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
-    env = studioEnvironment(renderer);
-    scene.environment = env.texture;
-    scene.environmentIntensity = .84;
-    scene.environmentRotation.y = -.45;
-    scene.add(pivot);
-    const { root, parts } = createJupiterModel();
-    pivot.add(root);
-    const assemblies = parts.map(part => ({ ...part, home: part.object.position.clone() }));
-    function setParts(amount: number) {
-      for (const part of assemblies) part.object.position.copy(part.home).addScaledVector(part.offset, amount);
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    if (studioData) {
+      try { env = photographedEnvironment(renderer, studioData); } catch { /* Keep the local softbox setup available. */ }
     }
-    const assembledBounds = modelEnvelope(root);
-    setParts(1);
-    const separatedBounds = modelEnvelope(root);
-    setParts(0);
-    const groundY = assembledBounds.groundY - .006;
+    canvas.dataset.studio = env ? "hdr" : "procedural";
+    env ??= studioEnvironment(renderer);
+    scene.environment = env.texture;
+    scene.environmentIntensity = .92;
+    scene.environmentRotation.y = -.36;
+    scene.add(pivot);
+    const { root, parts } = createJupiterModel(opticsAtlas);
+    pivot.add(root);
+    const weights = { value: new THREE.Vector4(0, 0, 0, 0) };
+    const prepared = prepareModel(root, parts, weights);
+    const { envelopes } = prepared;
+    depth = prepared.depth;
+    function setParts(amount: number) {
+      const tick = amount * 4;
+      weights.value.set(smooth(tick), smooth(tick - 1), smooth(tick - 2), smooth(tick - 3));
+      renderer.shadowMap.needsUpdate = true;
+    }
+    const groundY = envelopes[0].groundY - .001;
     const viewport = { value: new THREE.Vector2() };
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: .09, depthWrite: false }));
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: .05, depthWrite: false }));
     fadeShadowEdges(floor.material, viewport);
     floor.receiveShadow = true;
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = groundY - .002;
     scene.add(floor);
     const contact = contactShadow();
+    const tyres: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>[] = [];
     if (contact) {
       fadeShadowEdges(contact.material, viewport);
       contact.position.y = groundY;
       pivot.add(contact);
+      const tyreShadow = contact.material.clone();
+      fadeShadowEdges(tyreShadow, viewport, true);
+      for (const axleX of [-.6375, .6375]) {
+        const footprint = new THREE.Mesh(contact.geometry, tyreShadow);
+        footprint.rotation.x = -Math.PI / 2;
+        footprint.scale.set(.41 / 2.24, .19 / .81, 1);
+        footprint.position.set(axleX, groundY + .0004, 0);
+        pivot.add(footprint);
+        tyres.push(footprint);
+      }
     }
 
-    key.position.set(2.3, 4.2, 3.2);
+    key.position.set(2.2, 4.8, -3.1);
     key.target.position.set(0, .44, 0);
     key.castShadow = true;
-    key.shadow.mapSize.set(768, 768);
+    const shadowResolution = compactBudget ? 640 : 1024;
+    key.shadow.mapSize.set(shadowResolution, shadowResolution);
     Object.assign(key.shadow.camera, { left: -2.1, right: 2.1, top: 2.3, bottom: -2, near: .1, far: 10 });
-    key.shadow.normalBias = .006;
+    key.shadow.normalBias = .0025;
     key.shadow.bias = -.0002;
-    const rim = new THREE.DirectionalLight(0x9dcaff, 2.15);
-    rim.position.set(-1.8, 2.4, -2.7);
-    const bounce = new THREE.HemisphereLight(0xd5eaff, 0x506070, .55);
+    const rim = new THREE.DirectionalLight(0xe0edff, 1.25);
+    rim.position.set(-1.8, 2.4, 2.7);
+    const bounce = new THREE.HemisphereLight(0xf0f6fb, 0x595b5c, .26);
     scene.add(key, key.target, rim, bounce);
 
     const scan = { value: -2 };
@@ -279,8 +303,7 @@ export function createJupiterViewer(
     });
     for (const material of paintMaterials) addScan(material, scan, viewport);
 
-    let assembledDistance = 3;
-    let separatedDistance = 4;
+    let distances: number[] = [];
     let fittedYaw = NaN;
     let amount = 0;
     let seconds = 0;
@@ -288,29 +311,44 @@ export function createJupiterViewer(
     let visible = false;
     let dirty = true;
     let previousTime: number | undefined;
-    let manual: { from: number; to: number; elapsed: number } | null = null;
+    let lastDraw = -Infinity;
+    let manual: { from: number; to: number; elapsed: number; duration: number } | null = null;
     let reported: JupiterState | undefined;
 
     function report() {
       const separated = manual ? manual.to > .5 : amount >= .5;
-      if (reported?.playing === playing && reported.separated === separated) return;
-      reported = { playing, separated };
+      const percent = Math.round(amount * 100);
+      if (reported?.playing === playing && reported.separated === separated && reported.percent === percent) return;
+      reported = { playing, separated, percent, partCount: parts.length };
       onState(reported);
     }
 
     function draw() {
       if (fittedYaw !== pivot.rotation.y) {
         fittedYaw = pivot.rotation.y;
-        assembledDistance = cameraFrame(assembledBounds, camera.fov, camera.aspect, fittedYaw);
-        separatedDistance = cameraFrame(separatedBounds, camera.fov, camera.aspect, fittedYaw);
+        distances = envelopes.map(pose => cameraFrame(pose, camera.fov, camera.aspect, fittedYaw));
       }
-      const y = THREE.MathUtils.lerp(assembledBounds.centerY, separatedBounds.centerY, amount);
-      const distance = THREE.MathUtils.lerp(assembledDistance, separatedDistance, amount);
+      const phase = Math.min(3, Math.floor(amount * 4));
+      const blend = weights.value.getComponent(phase);
+      const y = THREE.MathUtils.lerp(envelopes[phase].centerY, envelopes[phase + 1].centerY, blend);
+      const distance = THREE.MathUtils.lerp(distances[phase], distances[phase + 1], blend);
       camera.position.copy(viewDirection).multiplyScalar(distance);
       camera.position.y += y;
       camera.lookAt(0, y, 0);
-      if (contact) contact.material.opacity = 1 - amount * .53;
+      const grounding = 1 - smooth(amount / .25);
+      floor.visible = grounding > .005;
+      floor.material.opacity = grounding * .05;
+      if (contact) {
+        contact.visible = floor.visible;
+        contact.material.opacity = .30 * grounding;
+      }
+      const tyreContact = 1 - smooth(weights.value.y * 3);
+      for (const footprint of tyres) {
+        footprint.visible = tyreContact > .005;
+        footprint.material.opacity = tyreContact;
+      }
       renderer.render(scene, camera);
+      lastDraw = performance.now();
       dirty = false;
     }
 
@@ -322,14 +360,18 @@ export function createJupiterViewer(
     function tick(now: number) {
       frameId = 0;
       if (!visible || disposed) return;
+      if (compactBudget && (playing || manual) && !dirty && now - lastDraw < 1000 / 33) {
+        schedule();
+        return;
+      }
       const dt = previousTime === undefined ? 0 : (now - previousTime) / 1000;
       previousTime = now;
       let nextAmount = amount;
       let nextScan = scan.value;
       if (manual) {
         manual.elapsed += dt;
-        nextAmount = THREE.MathUtils.lerp(manual.from, manual.to, smooth(manual.elapsed / 1.05));
-        if (manual.elapsed >= 1.05) manual = null;
+        nextAmount = THREE.MathUtils.lerp(manual.from, manual.to, Math.min(1, manual.elapsed / manual.duration));
+        if (manual.elapsed >= manual.duration) manual = null;
       } else if (playing) {
         seconds = (seconds + dt) % loopDuration;
         nextAmount = separationAt(seconds);
@@ -356,7 +398,8 @@ export function createJupiterViewer(
     function resize() {
       const width = Math.max(1, Math.round(stage.clientWidth));
       const height = Math.max(1, Math.round(stage.clientHeight));
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.65, Math.sqrt(900000 / (width * height)));
+      const dpr = Math.min(window.devicePixelRatio || 1, compactBudget ? 1.4 : 1.65,
+        Math.sqrt((compactBudget ? 600000 : 900000) / (width * height)));
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       renderer.getDrawingBufferSize(viewport.value);
@@ -376,6 +419,7 @@ export function createJupiterViewer(
     return {
       rotate(radians) {
         pivot.rotation.y += radians;
+        renderer.shadowMap.needsUpdate = true;
         dirty = true;
         schedule();
       },
@@ -389,7 +433,7 @@ export function createJupiterViewer(
           setParts(amount);
           manual = null;
         } else {
-          manual = { from: amount, to, elapsed: 0 };
+          manual = { from: amount, to, elapsed: 0, duration: Math.max(.2, moveDuration * Math.abs(to - amount) * .8) };
         }
         previousTime = undefined;
         dirty = true;
@@ -398,12 +442,22 @@ export function createJupiterViewer(
       },
       togglePlayback() {
         if (manual) {
-          // Resume the automatic timeline at the same point on the opening curve.
-          const phase = .5 - Math.sin(Math.asin(1 - 2 * amount) / 3);
-          seconds = openStart + phase * moveDuration;
+          seconds = openStart + amount * moveDuration;
           manual = null;
         }
         playing = !playing;
+        previousTime = undefined;
+        report();
+        schedule();
+      },
+      seek(percent) {
+        manual = null;
+        playing = false;
+        amount = THREE.MathUtils.clamp(percent / 100, 0, 1);
+        seconds = openStart + amount * moveDuration;
+        scan.value = -2;
+        setParts(amount);
+        dirty = true;
         previousTime = undefined;
         report();
         schedule();

@@ -7,34 +7,103 @@ export const v = (p: Point) => new T.Vector3(...p);
 export const material = (color: number, metalness = 0, roughness = .45) =>
   new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
 
-export function createFinishes() {
-  // Small, repeatable moulding and upholstery grain. No external texture fetch.
-  const grainData = new Uint8Array(64 * 64 * 4);
-  let seed=5821;
-  for(let i=0;i<grainData.length;i+=4) {
-    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
-    grainData[i]=grainData[i+1]=grainData[i+2]=105+(seed>>>26);
-    grainData[i+3]=255;
+// Tileable pebbled vinyl, rubber and fine cast metal share a height/roughness texture.
+// Height is stored in red and the microsurface roughness in green.
+function grainTexture(kind: "vinyl" | "rubber" | "casting") {
+  const size = 128;
+  const cells = kind === "vinyl" ? 12 : 24;
+  const pixels = new Uint8Array(size * size * 4);
+  function hash(x: number, y: number, salt: number) {
+    let value = Math.imul(x + salt, 374761393) + Math.imul(y, 668265263);
+    value = Math.imul(value ^ (value >>> 13), 1274126177);
+    return ((value ^ (value >>> 16)) >>> 0) / 4294967296;
   }
-  const grain = new T.DataTexture(grainData,64,64,T.RGBAFormat);
-  grain.wrapS=grain.wrapT=T.RepeatWrapping;
-  grain.repeat.set(16,5);
-  grain.magFilter=T.LinearFilter;
-  grain.needsUpdate=true;
-  const leather=material(0x191a1e, .015, .77);
-  leather.bumpMap=grain; leather.bumpScale=.0007;
-  const rubber=material(0x111114,.012,.86);
-  rubber.bumpMap=grain; rubber.bumpScale=.00045;
+  const seeds = Array.from({ length: cells * cells }, (_, i) => [
+    .15 + .7 * hash(i % cells, Math.floor(i / cells), 29),
+    .15 + .7 * hash(i % cells, Math.floor(i / cells), 97),
+  ]);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = x / size * cells, v = y / size * cells;
+      let first = Infinity, second = Infinity;
+      for (let row = -1; row <= 1; row++) {
+        for (let col = -1; col <= 1; col++) {
+          const cx = Math.floor(u) + col, cy = Math.floor(v) + row;
+          const seed = seeds[((cy + cells) % cells) * cells + (cx + cells) % cells];
+          const distance = (cx + seed[0] - u) ** 2 + (cy + seed[1] - v) ** 2;
+          if (distance < first) { second = first; first = distance; }
+          else if (distance < second) second = distance;
+        }
+      }
+      const ridge = Math.min(1, (Math.sqrt(second) - Math.sqrt(first)) * 4);
+      const noise = hash(x, y, 13);
+      const offset = (y * size + x) * 4;
+      pixels[offset] = 65 + 120 * ridge + 35 * noise;
+      pixels[offset + 1] = 158 + 55 * ridge + 35 * noise;
+      pixels[offset + 2] = 255;
+      pixels[offset + 3] = 255;
+    }
+  }
+  const map = new T.DataTexture(pixels, size, size);
+  map.wrapS = map.wrapT = T.RepeatWrapping;
+  map.repeat.set(kind === "vinyl" ? 21 : 12, kind === "vinyl" ? 13 : 10);
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.generateMipmaps = true;
+  map.needsUpdate = true;
+  return map;
+}
+
+export function createFinishes(opticsAtlas?: HTMLImageElement) {
+  // The UV islands are rectified from the supplied photographs. Separate crops keep
+  // embossed lettering and reflector patterns attached to their physical parts.
+  function photoMap(x: number, y: number, width: number, height: number) {
+    if (!opticsAtlas) return null;
+    const map = new T.Texture(opticsAtlas);
+    map.colorSpace = T.SRGBColorSpace;
+    map.repeat.set((width - 1) / 512, (height - 1) / 256);
+    map.offset.set((x + .5) / 512, 1 - (y + height - .5) / 256);
+    map.needsUpdate = true;
+    return map;
+  }
+  const grain = grainTexture("vinyl");
+  const leather = new T.MeshPhysicalMaterial({
+    color: 0x1d1e20, roughness: .78, roughnessMap: grain, bumpMap: grain, bumpScale: .00065,
+    sheen: .28, sheenRoughness: .83, sheenColor: 0x5e5b59, side: T.DoubleSide,
+  });
+  const rubber = material(0x19191b, 0, .92);
+  rubber.bumpMap = rubber.roughnessMap = grainTexture("rubber");
+  rubber.bumpScale = .00041;
+  const cast = grainTexture("casting");
+  const alloy = material(0xa8a6a2, .88, .45);
+  alloy.roughnessMap = cast;
+  const darkAlloy = material(0x434548, .78, .45);
+  darkAlloy.roughnessMap = cast;
+  const paint = new T.MeshPhysicalMaterial({
+    color: 0x565c63, metalness: .49, roughness: .36, clearcoat: .9,
+    clearcoatRoughness: .15, ior: 1.52, side: T.DoubleSide,
+  });
+  const paintDark = paint.clone();
+  paintDark.color.set(0x373d43);
+  const lens = new T.MeshPhysicalMaterial({
+    color: 0xcddce3, roughness: .055, metalness: .04, clearcoat: 1,
+    clearcoatRoughness: .035, ior: 1.57, opacity: .105, transparent: true,
+    depthWrite: false, side: T.DoubleSide, forceSinglePass: true,
+  });
   return {
-    paint: new T.MeshPhysicalMaterial({color: 0x153765, metalness: .43, roughness: .31, clearcoat: .72, clearcoatRoughness: .23, side: T.DoubleSide}),
-    paintDark: material(0x102c50, .46, .29), satin: material(0x242730, .1, .48),
-    black: material(0x14161c, .1, .48), rubber,
-    tread: material(0x08090c, 0, .88), leather, seam: material(0x404146, .01, .72),
-    chrome: material(0xc8d1db, .86, .23), alloy: material(0x8f99a3, .67, .34),
-    darkAlloy: material(0x373c44, .65, .37), rotor: material(0xb0b8c2, .77, .35),
-    white: material(0x99a7b3, .55, .28), lens: material(0x9caebc, .5, .23),
-    red: material(0xb6162d, .26, .22), amber: material(0xe38b25, .34, .25),
-    whiteLed: new T.MeshStandardMaterial({color: 0xcbd9e8, emissive: 0x94a9c0, emissiveIntensity: .22, roughness: .24, metalness: .38}),
+    paint, paintDark, leather, rubber, alloy, darkAlloy, lens,
+    headOptics: new T.MeshStandardMaterial({ map: photoMap(2,2,250,152), color: 0xc9cdd0, metalness: .22, roughness: .39, side: T.DoubleSide }),
+    indicatorOptics: new T.MeshStandardMaterial({ map: photoMap(264,2,242,190), color: 0xc7cacc, metalness: .24, roughness: .38, side: T.DoubleSide }),
+    insignia: new T.MeshStandardMaterial({ map: photoMap(4,203,448,50), color: 0xdbdddf, roughness: .37, metalness: .39,
+      transparent: true, alphaTest: .28, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }),
+    glossBlack: new T.MeshPhysicalMaterial({ color: 0x111419, roughness: .19, clearcoat: .9, clearcoatRoughness: .09, side: T.DoubleSide }),
+    satin: material(0x25272a, .015, .55), black: material(0x151618, .015, .73),
+    tread: material(0x111214, 0, .93), seam: material(0x3a3735, 0, .85),
+    chrome: material(0xe1e3e5, .98, .16), opticChrome: material(0xf2f5f6, .98, .105),
+    mirror: material(0xe0e7ea, 1, .048), rotor: material(0xabb0b3, .91, .36),
+    white: material(0xd0d5d7, .5, .24), red: material(0x8f1020, .22, .19),
+    amber: material(0xc25c0c, .22, .22),
+    whiteLed: new T.MeshStandardMaterial({ color: 0xdbdccc, emissive: 0xb1bdc2, emissiveIntensity: .16, roughness: .24, metalness: .28 }),
   };
 }
 export type Finishes = ReturnType<typeof createFinishes>;
@@ -138,7 +207,8 @@ export function cover(outline: Point[], center: Point, outward: Point, depth: nu
 
 export function facePoint(base:T.Mesh, y:number, z:number, offset:number, front=1):Point {
   const rings=base.geometry.userData.crossSections as T.Vector3[][];
-  const section=T.MathUtils.clamp(rings.findIndex(r=>r[0].y>=y),1,rings.length-1);
+  const firstAbove = rings.findIndex(r => r[0].y >= y);
+  const section = firstAbove < 0 ? rings.length - 1 : Math.max(1, firstAbove);
   const low=rings[section-1],high=rings[section];
   const t=T.MathUtils.clamp((y-low[0].y)/(high[0].y-low[0].y),0,1);
   const width=T.MathUtils.lerp(low[low.length/4].z,high[high.length/4].z,t);
@@ -165,7 +235,8 @@ export function sidePoint(base:T.Mesh,x:number,y:number,offset:number,side=1):Po
   const rings=base.geometry.userData.crossSections as T.Vector3[][];
   const axis=base.geometry.userData.stationAxis as "x"|"y";
   const cross=axis==="x"?"y":"x",station=axis==="x"?x:y,want=axis==="x"?y:x;
-  const idx=T.MathUtils.clamp(rings.findIndex(r=>r[0][axis]>=station),1,rings.length-1);
+  const firstAbove = rings.findIndex(r => r[0][axis] >= station);
+  const idx = firstAbove < 0 ? rings.length - 1 : Math.max(1, firstAbove);
   const low=rings[idx-1],high=rings[idx];
   const t=T.MathUtils.clamp((station-low[0][axis])/(high[0][axis]-low[0][axis]),0,1);
   let depth=-Infinity;
@@ -227,7 +298,16 @@ export function batch(group: T.Group) {
       const count = geometry.getAttribute("position").count;
       geometry.setIndex(Array.from({length:count}, (_, i) => i));
     }
-    if (!node.material.map && !node.material.bumpMap) geometry.deleteAttribute("uv");
+    if (!node.material.map && !node.material.bumpMap && !node.material.roughnessMap) geometry.deleteAttribute("uv");
+    else if (!geometry.hasAttribute("uv")) {
+      const positions = geometry.getAttribute("position");
+      const uv = new Float32Array(positions.count * 2);
+      for (let i = 0; i < positions.count; i++) {
+        uv[i * 2] = positions.getX(i) * 2;
+        uv[i * 2 + 1] = (positions.getY(i) + positions.getZ(i)) * 2;
+      }
+      geometry.setAttribute("uv", new T.BufferAttribute(uv, 2));
+    }
     const list = merged.get(node.material) || [];
     list.push(geometry);
     merged.set(node.material, list);

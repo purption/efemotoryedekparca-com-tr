@@ -32,4 +32,6 @@ Model koleksiyonlarının bağlantıları `src/data/model-store.ts`, parça grup
 
 Ana sayfadaki scooter bu proje için Three.js ile modellenmiştir. Dış oranlar ve görünüm için TVS Jupiter 125 Disc esas alınmıştır. İç bileşenler ve ayrılma hareketi tanıtım amaçlıdır. [Üreticinin model ve teknik özellikler sayfası](https://www.tvsmotor.com/tvs-jupiter-125/disc)
 
-`src/components/jupiter/` içindeki geometri ve malzemeler modelin şeklini, `viewer.ts` ise ışık, kamera ve zamanlamayı belirler. Sayfa önce aynı sahneden alınmış yerel WebP görselini sunar. WebGL 2 destekleyen cihazlarda ziyaretçi modeli sürükleyebilir veya ok düğmeleriyle çevirebilir. Hareket azaltma tercihi etkinse animasyon duraklatılmış açılır.
+`src/components/jupiter/` içinde kaporta, kokpit, yürüyen aksam, motor ve CVT bileşenleri ayrı geometrilerle çizilmiştir. Her sökülebilir bileşenin konumu ve ayrılma evresi modelde tanımlanır. Kontroller hem otomatik döngüyü hem de elle incelemeyi destekler. Hareket azaltma tercihi etkinse model sabit açılır.
+
+İlk görüntü, etkileşimli sahneden alınmış yerel bir WebP dosyasıdır. Üç boyutlu sahne WebGL 2 destekleyen cihazlarda yüklenir. Metal ve cam üzerindeki yansımalar için Sergej Majboroda’nın CC0 lisanslı stüdyo çekiminin küçültülmüş HDR sürümü kullanılır. [Poly Haven · Studio Small 08](https://polyhaven.com/a/studio_small_08)

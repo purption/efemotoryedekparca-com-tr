@@ -58,6 +58,23 @@ img { display: block; max-width: 100%; }
 .hero::before { content: ""; pointer-events: none; position: absolute; right: 0; bottom: 0; width: clamp(72px,11vw,190px); height: 8px; background: linear-gradient(115deg, transparent 7%, var(--electric) 7% 11%, transparent 11% 15%, var(--electric) 15% 19%, transparent 19% 23%, #087eca 23%); }
 .hero-inner { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0,1.14fr); align-items: center; gap: clamp(.7rem, 2vw, 2.2rem); min-height: clamp(420px, 34vw, 540px); padding-block: 1.3rem 1.1rem; }
 .hero-copy { position: relative; min-width: 0; padding-block: clamp(1rem, 2.1vw, 2.4rem); }
+.hero .jupiter-viewer {
+  background: #101e2c;
+  border: 1px solid #496073;
+  box-shadow: 0 14px 36px #040b142c;
+}
+.hero .jupiter-viewer-stage {
+  background: radial-gradient(ellipse at 43% 38%, #e0e4e5 0%, #cdd5d8 43%, #a8b5bd 78%, #8d9faa 100%);
+  border-bottom: 1px solid #617583;
+}
+.hero .jupiter-caption { padding-left: .8rem; }
+.hero .jupiter-tools { margin-right: .65rem; }
+.hero .jupiter-scrub { margin-inline: .8rem; margin-bottom: .7rem; }
+@media (max-width: 455px) {
+  .hero .jupiter-viewer { margin-top: .8rem; }
+  .hero .jupiter-caption { padding-inline: .65rem; }
+  .hero .jupiter-tools { margin-left: .65rem; }
+}
 .kicker { display: flex; align-items: center; gap: .65rem; font-weight: 600; font-size: .78rem; letter-spacing: .15em; color: #075c9b; line-height: 1.4; }
 .kicker i { width: 19px; height: 9px; background: repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 7px); display: block; transform: skewX(-28deg); }
 .hero-kicker { color: #c1d8ec; letter-spacing: .17em; }

@@ -1,191 +1,210 @@
 import * as T from "three";
-import { cover, loft, mesh, oval, rod, sidePatch, sidePoint, tube, v, type Finishes, type Point } from "./surfaces";
+import { material, mesh, rod, tube, type Finishes, type Point } from "./surfaces";
+import { bolt, coil, opening, plate, ring, transverse, turned, wheelBearing, type MakeAssembly } from "./mechanical-shapes";
 
-const axleHeight = .2334;
 
-// Axial tyre and casting profiles are revolved about Z, which is the wheel axis.
-function revolve(parent: T.Group, material: T.Material, profile: [number, number][], x: number, y: number) {
-  const item = mesh(parent, new T.LatheGeometry(profile.map(([radius, z]) => new T.Vector2(radius,z)),72),material);
-  item.rotation.x = Math.PI/2;
-  item.position.set(x,y,0);
-}
+const axleY=.2334;
+const fullTurn=2*Math.PI;
 
-export function buildWheel(assembly: MakeAssembly, f: Finishes, x: number, front: boolean) {
-  const tire=assembly(front ? "Ön lastik" : "Arka lastik",front ? [.31,.01,.26] : [-.36,.01,-.25]);
-  const group=assembly(front ? "Ön alaşım jant" : "Arka alaşım jant",front ? [.19,.04,-.08] : [-.24,.04,.07]);
-  const y = axleHeight;
-  revolve(tire,f.rubber,[
-    [.147,-.035],[.154,-.041],[.174,-.044],[.193,-.046],[.207,-.044],
-    [.221,-.036],[.23,-.022],[.2334,-.007],[.2334,.007],[.23,.022],[.221,.036],
-    [.207,.044],[.193,.046],[.174,.044],[.154,.041],[.147,.035],[.147,-.035],
-  ],x,y);
-  revolve(group,f.darkAlloy,[
-    [.137,-.032],[.146,-.041],[.155,-.041],[.157,-.038],[.151,-.035],[.145,-.026],
-    [.143,.026],[.151,.035],[.157,.038],[.155,.041],[.146,.041],[.137,.032],[.137,-.032],
-  ],x,y);
-  for(const side of [-1,1]) {
-    revolve(group,f.alloy,[[.151,.0395*side],[.154,.042*side],[.155,.041*side]],x,y);
-    revolve(tire,f.tread,[[.181,.0451*side],[.182,.0462*side],[.184,.0458*side]],x,y);
-    for(let i=0;i<42;i++){
-      const angle=(i/42)*Math.PI*2 + (side>0 ? .037 : 0);
-      const path: Point[]=[];
-      for(const [delta,r,z] of [[0,.234,.003],[.014,.232,.016],[.035,.228,.027],[.062,.221,.037],[.078,.212,.043]]) {
-        path.push([x+Math.cos(angle+delta)*r,y+Math.sin(angle+delta)*r,side*z]);
+// The tyre crown is displaced into swept V grooves. The rounded shoulder and the
+// raised sidewall rings remain continuous as the wheel is viewed from either side.
+function tireCasing(parent:T.Group, f:Finishes, x:number) {
+  const profile=[
+    [.147,-.032],[.150,-.038],[.159,-.042],[.174,-.0445],[.191,-.046],[.205,-.045],
+    [.215,-.041],[.223,-.034],[.229,-.025],[.232,-.014],[.2334,-.004],[.2334,.004],
+    [.232,.014],[.229,.025],[.223,.034],[.215,.041],[.205,.045],[.191,.046],
+    [.174,.0445],[.159,.042],[.150,.038],[.147,.032],[.147,-.032],
+  ];
+  const pitch=[[0,0],[.09,0],[.13,1],[.21,1],[.245,0],[.52,0],[.575,1],[.64,1],[.677,0],[.87,0]];
+  const repeats=34, count=repeats*pitch.length, vertices:number[]=[],uv:number[]=[], indices:number[]=[];
+  for(let row=0;row<profile.length;row++){
+    const [radius,z]=profile[row], shoulder=Math.abs(z)/.046;
+    const crown=T.MathUtils.clamp((radius-.204)/.020,0,1);
+    for(let key=0;key<count;key++){
+      const cell=Math.floor(key/pitch.length), slot=key%pitch.length, [phase,depth]=pitch[slot];
+      const shortCut=slot>=6 && slot<=7;
+      const shortDepth=shortCut ? T.MathUtils.clamp((shoulder-.13)*2.2,0,1) : 1;
+      const sweep=.47*shoulder+.18*shoulder*shoulder+(z>0?.085:0)+(cell%2?.025:0);
+      const a=fullTurn*(cell+phase+sweep)/repeats, r=radius-.0034*depth*crown*shortDepth;
+      vertices.push(x+r*Math.cos(a),axleY+r*Math.sin(a),z);
+      uv.push(key/count,row/(profile.length-1));
+      if(row<profile.length-1){
+        const left=row*count+key, right=row*count+(key+1)%count;
+        indices.push(left,right,right+count,left,right+count,left+count);
       }
-      tube(tire,f.tread,path,.00145,4);
     }
   }
-  rod(group,f.darkAlloy,[x,y,-.049],[x,y,.051],.045,.045,30);
-  rod(group,f.alloy,[x,y,-.059],[x,y,.059],.027,.027,22);
-  for (let spoke=0; spoke<5;spoke++) for(const branch of [-1,1]) {
-    const rotation = spoke*Math.PI*2/5;
-    const rotate = (radius: number,delta: number,z: number):Point => [
-      x+radius*Math.cos(rotation+delta), y+radius*Math.sin(rotation+delta),z,
-    ];
-    const outline=[
-      rotate(.033,-.16,.014),rotate(.074,.008,.014),rotate(.099,.12+branch*.07,.016),
-      rotate(.142,.23+branch*.197,.021),rotate(.146,.34+branch*.19,.017),
-      rotate(.106,.31+branch*.12,.012),rotate(.07,.22,.01),rotate(.033,.29,.012),
-    ];
-    mesh(group,cover(outline,rotate(.091,.19+branch*.065,.015),[0,0,1],.013),f.darkAlloy);
-    const lip: Point[]=[rotate(.055,.079,.024),rotate(.083,.105,.026),rotate(.105,.17+branch*.08,.028),rotate(.14,.276+branch*.19,.026)];
-    tube(group,f.alloy,lip,.0026,5);
-  }
-  for(const side of [-1,1]) {
-    rod(group,f.chrome,[x,y,.052*side],[x,y,.06*side],.016,.013,6);
-    for(let i=0;i<4;i++){
-      const a=Math.PI/4+i*Math.PI/2, px=x+Math.cos(a)*.031, py=y+Math.sin(a)*.031;
-      rod(group,f.alloy,[px,py,.044*side],[px,py,.049*side],.004,.0035,6);
-    }
-  }
-  if(front) {
-    const brake=assembly("Ön fren diski",[.20,.09,.49]);
-    const disc=new T.Shape();
-    disc.absarc(0,0,.11,0,Math.PI*2,false);
-    function hole(cx:number,cy:number,r:number) {
-      const cut=new T.Path();cut.absarc(cx,cy,r,0,Math.PI*2,true);disc.holes.push(cut);
-    }
-    hole(0,0,.035);
-    for(let i=0;i<20;i++){
-      const a=i*Math.PI/10;
-      hole(Math.cos(a)*.098,Math.sin(a)*.098,.0033);
-      hole(Math.cos(a+.06)*.088,Math.sin(a+.06)*.088,.0028);
-    }
-    for(let i=0;i<5;i++){
-      const a=i*Math.PI*2/5;
-      hole(Math.cos(a)*.064,Math.sin(a)*.064,.0155);
-    }
-    const rotor=mesh(brake,new T.ExtrudeGeometry(disc,{depth:.004,bevelEnabled:false,curveSegments:10}),f.rotor);
-    rotor.position.set(x,y,.046);
-    for(let i=0;i<5;i++) {
-      const a=i*Math.PI*2/5+.38,px=x+Math.cos(a)*.059,py=y+Math.sin(a)*.059;
-      rod(brake,f.darkAlloy,[px,py,.049],[px,py,.053],.004,.004,6);
-    }
-    revolve(brake,f.alloy,[[.103,.0504],[.104,.0504]],x,y);
-    revolve(brake,f.darkAlloy,[[.0768,.0503],[.078,.0503]],x,y);
-  } else {
-    rod(group,f.alloy,[x,y,-.055],[x,y,-.07],.07,.066,36);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  geometry.setIndex(indices); geometry.computeVertexNormals();mesh(parent,geometry,f.rubber);
+  for(const s of [-1,1]) {
+    turned(parent,f.tread,[x,axleY,0],transverse,[[.158,s*.0418],[.160,s*.0430],[.161,s*.0425]],72);
+    turned(parent,f.tread,[x,axleY,0],transverse,[[.178,s*.0450],[.179,s*.0457],[.18,s*.0451]],72);
   }
 }
 
-type MakeAssembly = (name:string, offset:Point) => T.Group;
-
-export function buildChassis(assembly:MakeAssembly, f:Finishes) {
-  const frame=assembly("Şasi ve iskelet",[0,.012,0]);
-  for(const s of [-1,1]) {
-    const main:Point[]=[[.31,.847,.051],[.343,.637,.071],[.291,.382,.094],[.222,.241,.135],
-      [.098,.216,.15],[-.142,.218,.149],[-.275,.303,.139],[-.375,.415,.121],[-.464,.454,.113]];
-    tube(frame,f.darkAlloy,main.map(([x,y,z])=>[x,y,z*s]),.018,10);
-    const top:Point[]=[[-.223,.262,.124],[-.259,.413,.127],[-.288,.586,.147],
-      [-.39,.655,.158],[-.595,.709,.15],[-.788,.737,.106]];
-    tube(frame,f.darkAlloy,top.map(([x,y,z])=>[x,y,z*s]),.016,10);
-    tube(frame,f.darkAlloy,[[-.42,.419,.113*s],[-.53,.527,.125*s],[-.666,.68,.139*s]],.013);
-    rod(frame,f.darkAlloy,[-.36,.381,-.131],[-.36,.381,.131],.014);
-  }
-  for(const [x,y,w] of [[-.75,.73,.106],[-.43,.646,.143],[-.232,.267,.13],[.12,.217,.149]]) {
-    rod(frame,f.darkAlloy,[x,y,-w],[x,y,w],.014);
-  }
-  rod(frame,f.darkAlloy,[.342,.594,0],[.253,.957,0],.034,.03);
-  const tank=assembly("Taban altı yakıt deposu",[.015,-.068,-.27]);
-  mesh(tank,loft("x",[[-.207,.225,.253,.07],[-.176,.20,.271,.126],[-.045,.183,.272,.14],
-    [.114,.18,.27,.14],[.206,.193,.268,.128],[.24,.224,.258,.087]],.52),f.darkAlloy);
-  tube(tank,f.black,[[.151,.265,-.076],[.224,.307,-.088],[.269,.433,-.108],[.304,.578,-.116],[.298,.729,-.118]],.015);
-  oval(tank,f.alloy,[.297,.737,-.119],[.023,.013,.026]);
-
-  const fork=assembly("Teleskopik ön maşa",[.145,.065,.175]);
-  rod(fork,f.alloy,[.462,.565,-.071],[.462,.565,.071],.024);
-  rod(fork,f.darkAlloy,[.46,.567,0],[.253,.969,0],.023,.019);
-  for(const s of [-1,1]){
-    rod(fork,f.chrome,[.606,.302,.062*s],[.455,.61,.062*s],.0118);
-    rod(fork,f.darkAlloy,[.644,.225,.063*s],[.547,.431,.063*s],.019,.022);
-    rod(fork,f.black,[.551,.422,.063*s],[.544,.437,.063*s],.024);
-    oval(fork,f.alloy,[.6375,.233,.063*s],[.022,.024,.016]);
-    const reflector=oval(fork,f.amber,[.584,.354,.081*s],[.01,.033,.0032]);
-    reflector.rotation.z=-.43;
-  }
-  oval(fork,f.darkAlloy,[.57,.298,.069],[.024,.034,.021]);
-  tube(fork,f.black,[[.569,.308,.074],[.54,.436,.088],[.437,.66,.105],[.368,.815,.083],[.214,1.005,.194]],.0045);
-
-  const engine=assembly("Motor bloğu ve silindir",[-.038,-.035,.115]);
-  oval(engine,f.alloy,[-.356,.292,0],[.108,.093,.095]);
-  rod(engine,f.darkAlloy,[-.315,.302,0],[-.181,.352,0],.060,.050,16);
-  for(let i=0;i<9;i++){
-    const x=-.293+i*.012, y=.31+i*.0043;
-    rod(engine,f.alloy,[x,y,0],[x+.005,y+.0018,0],.069-i*.0015,.069-i*.0015,16);
-  }
-  oval(engine,f.darkAlloy,[-.168,.358,0],[.033,.054,.055]);
-  tube(engine,f.tread,[[-.21,.391,-.013],[-.209,.433,-.012],[-.27,.447,-.016],[-.315,.415,-.037]],.012);
-  rod(engine,f.white,[-.169,.393,.012],[-.156,.415,.012],.005);
-  tube(engine,f.black,[[-.153,.415,.013],[-.155,.446,.013],[-.242,.473,-.002],[-.295,.455,.023]],.0037);
-
-  const cvt=assembly("Varyatör ve aktarma kapağı",[-.14,.023,-.33]);
-  const cvtEdge:Point[]=[[-.712,.242,-.09],[-.677,.308,-.094],[-.599,.311,-.099],
-    [-.512,.306,-.096],[-.407,.344,-.094],[-.336,.352,-.085],[-.287,.322,-.083],
-    [-.272,.267,-.085],[-.312,.226,-.095],[-.415,.224,-.10],
-    [-.543,.198,-.098],[-.629,.165,-.09],[-.685,.181,-.091]];
-  mesh(cvt,cover(cvtEdge,[-.492,.263,-.103],[0,0,-1],.038),f.darkAlloy);
+function sweptSpokes(rim:T.Group,f:Finishes,x:number){
+  const spoke=new T.Shape();
+  spoke.moveTo(.021,-.021);
+  spoke.bezierCurveTo(.049,-.027,.068,-.021,.084,-.009);
+  spoke.bezierCurveTo(.111,.011,.12,.040,.141,.025);
+  spoke.lineTo(.145,.028);spoke.lineTo(.136,.055);
+  spoke.bezierCurveTo(.118,.066,.106,.044,.089,.029);
+  spoke.bezierCurveTo(.070,.013,.046,.008,.025,.025);spoke.closePath();
+  const window=new T.Path();
+  window.moveTo(.053,-.007);window.bezierCurveTo(.069,-.010,.080,-.003,.091,.008);
+  window.bezierCurveTo(.105,.023,.112,.038,.12,.042);
+  window.bezierCurveTo(.105,.038,.094,.022,.084,.015);
+  window.bezierCurveTo(.074,.005,.064,-.001,.053,-.007);spoke.holes.push(window);
+  const edge=new T.Shape();
+  edge.moveTo(.028,-.017);edge.bezierCurveTo(.060,-.031,.080,-.016,.092,-.002);
+  edge.bezierCurveTo(.107,.016,.124,.043,.141,.031);
+  edge.lineTo(.14,.035);edge.bezierCurveTo(.122,.047,.108,.023,.088,.003);
+  edge.bezierCurveTo(.073,-.013,.052,-.022,.028,-.012);edge.closePath();
   for(let i=0;i<5;i++){
-    const y=.23+i*.012;
-    tube(cvt,f.alloy,[[-.54,y,-.132],[-.468,y+.012,-.143],[-.403,y+.027,-.136],[-.358,y+.031,-.123]],.0021,5);
+    const a=fullTurn*i/5-.29;
+    const casting=plate(rim,f.darkAlloy,[x,axleY,-.018],transverse,spoke,.036,.0013);
+    casting.rotation.z=a;
+    for(const side of [-1,1]){
+      const face=plate(rim,f.chrome,[x,axleY,side>0?.0195:-.0204],transverse,edge,.0008,.00035);
+      face.rotation.z=a;
+      const bead:Point[]=[[.045,.010,.0195],[.068,.009,.0195],[.087,.026,.020],[.112,.052,.020],[.135,.055,.020]];
+      tube(rim,f.rotor,bead.map(([u,w,z])=>[x+u*Math.cos(a)-w*Math.sin(a),axleY+u*Math.sin(a)+w*Math.cos(a),z*side]),.0012,5);
+    }
   }
-  for(const [x,y,z] of cvtEdge.filter((_,i)=>i%2===0)) rod(cvt,f.alloy,[x,y,z],[x,y,z-.012],.005,.0048,6);
+}
 
-  const shock=assembly("Arka amortisör",[-.17,.15,-.08]);
-  const a=v([-.646,.273,-.109]),b=v([-.525,.602,-.109]),direction=b.clone().sub(a);
-  rod(shock,f.alloy,[a.x,a.y,a.z],[b.x,b.y,b.z],.012);
-  rod(shock,f.darkAlloy,[-.645,.279,-.109],[-.60,.40,-.109],.019);
-  const axis=direction.clone().normalize(),U=new T.Vector3(0,0,1),V=axis.clone().cross(U);
-  const coil:Point[]=[];
-  for(let i=0;i<=112;i++){
-    const t=i/112,angle=t*Math.PI*2*11;
-    const q=a.clone().addScaledVector(direction,.1+.82*t).addScaledVector(U,.021*Math.cos(angle)).addScaledVector(V,.021*Math.sin(angle));
-    coil.push([q.x,q.y,q.z]);
+function brushedBrakeTrack(group:T.Group,x:number) {
+  const track=new T.Shape();
+  track.absarc(0,0,.109,0,fullTurn,false);opening(track,0,0,.078);
+  for(let i=0;i<18;i++)for(const [j,r] of [.0854,.0932,.1013].entries()) {
+    const a=fullTurn*i/18+.054*j;
+    opening(track,r*Math.cos(a),r*Math.sin(a),.0023);
   }
-  tube(shock,f.black,coil,.0048,6);
-  for(const q of [a,b])rod(shock,f.darkAlloy,[q.x,q.y,-.131],[q.x,q.y,-.091],.018,.018);
+  const steel=material(0x656865,.76,.55);
+  // A circumferential roughness texture follows the pad sweep on the rotor face.
+  const size=192, pixels=new Uint8Array(size*size*4);
+  for(let j=0;j<size;j++)for(let i=0;i<size;i++){
+    const r=Math.hypot(i+.5-size/2,j+.5-size/2);
+    const level=Math.round(189+22*Math.sin(r*1.6)+17*Math.cos(r*.54)+7*Math.sin(i*2.27+j*.92));
+    const k=(j*size+i)*4;
+    pixels[k]=pixels[k+1]=pixels[k+2]=level;pixels[k+3]=255;
+  }
+  const finish=new T.DataTexture(pixels,size,size,T.RGBAFormat);
+  finish.magFilter=T.LinearFilter;finish.minFilter=T.LinearFilter;finish.needsUpdate=true;
+  steel.roughnessMap=finish;
+  const item=plate(group,steel,[x,axleY,-.052],transverse,track,.0036,.00015);
+  const pos=item.geometry.getAttribute("position"),uv=item.geometry.getAttribute("uv");
+  for(let i=0;i<pos.count;i++)uv.setXY(i,.5+pos.getX(i)/.219,.5+pos.getY(i)/.219);
+  for (const radius of [.081,.088,.097,.106]) {
+    turned(group,steel,[x,axleY,0],transverse,[[radius,-.05216],[radius+.00038,-.05216]],80);
+  }
+}
 
-  const muffler=assembly("Egzoz ve ısı kalkanı",[-.14,-.012,.32]);
-  tube(muffler,f.darkAlloy,[[-.192,.321,.016],[-.19,.258,.047],[-.25,.196,.078],[-.388,.183,.091],[-.493,.223,.101]],.016);
-  const can=mesh(muffler,loft("x",[
-    [-.828,.268,.32,.034],[-.796,.239,.343,.054],[-.705,.22,.334,.059],[-.557,.19,.304,.063],
-    [-.474,.186,.277,.058],[-.415,.205,.244,.03],
-  ],.73),f.satin);
-  can.position.z=.117;
-  const shield:[number,number][]=[[-.797,.306],[-.756,.321],[-.655,.318],[-.526,.291],
-    [-.473,.267],[-.49,.24],[-.575,.232],[-.687,.252],[-.776,.277]];
-  mesh(muffler,sidePatch(can,shield,.008),f.chrome);
-  const emboss:[number,number][]=[[-.75,.299],[-.703,.3],[-.633,.288],[-.546,.269],[-.535,.263],[-.6,.271],[-.7,.289]];
-  mesh(muffler,sidePatch(can,emboss,.009),f.alloy);
-  for(const [x,y] of [[-.761,.292],[-.505,.264]]) {
-    const p=sidePoint(can,x,y,.008);
-    rod(muffler,f.darkAlloy,p,[x,y,p[2]+.002],.0045,.0045,6);
+function frontDisc(assembly:MakeAssembly,f:Finishes,x:number){
+  const disc=assembly("Ön delikli fren diski",[.32,.15,-.40],2);
+  brushedBrakeTrack(disc,x);
+  const shape=new T.Shape();shape.absarc(0,0,.0784,0,fullTurn,false);opening(shape,0,0,.031);
+  for(let i=0;i<5;i++){
+    const a=fullTurn*i/5, h=new T.Path();
+    const xy=(r:number,theta:number)=>new T.Vector2(r*Math.cos(a+theta),r*Math.sin(a+theta));
+    const p=xy(.046,.16), c1=xy(.055,.13), c2=xy(.066,.22), q=xy(.067,.33);
+    h.moveTo(p.x,p.y);h.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,q.x,q.y);
+    const mid=xy(.068,.58), end=xy(.061,.66);
+    h.quadraticCurveTo(mid.x,mid.y,end.x,end.y);
+    const mid2=xy(.053,.58), end2=xy(.048,.40);
+    h.quadraticCurveTo(mid2.x,mid2.y,end2.x,end2.y);h.closePath();shape.holes.push(h);
+    const dx=.044*Math.cos(a-.14),dy=.044*Math.sin(a-.14);
+    opening(shape,dx,dy,.0031);
+    const screw=assembly(`Ön disk bağlantı vidası ${i+1}`,[.36+dx*.85,.18+dy*.85,-.53],3);
+    bolt(screw,f,[x+dx,axleY+dy,-.054],[0,0,-1],.0048,.014);
   }
-  rod(muffler,f.darkAlloy,[-.812,.286,.115],[-.837,.29,.115],.026,.026);
-  rod(muffler,f.tread,[-.834,.29,.115],[-.839,.291,.115],.017,.017);
-  const mudflap=assembly("Arka çamurluk ve plakalık",[-.23,.07,.04]);
-  mesh(mudflap,loft("y",[
-    [.334,-.89,-.869,.054],[.355,-.891,-.859,.067],[.408,-.866,-.829,.069],
-    [.491,-.84,-.786,.085],[.534,-.815,-.737,.102],[.565,-.757,-.61,.091],
-  ],.58),f.black);
-  return frame;
+  plate(disc,f.darkAlloy,[x,axleY,-.0517],transverse,shape,.0034,.00016);
+  const carrier=assembly("Ön fren kaliper taşıyıcısı",[.19,.19,-.28],2);
+  const bracketShape=new T.Shape();
+  bracketShape.moveTo(-.019,-.038);bracketShape.lineTo(.015,-.041);bracketShape.lineTo(.02,-.031);
+  bracketShape.lineTo(.006,-.022);bracketShape.lineTo(.006,.021);bracketShape.lineTo(.018,.029);
+  bracketShape.lineTo(.012,.040);bracketShape.lineTo(-.014,.030);bracketShape.closePath();
+  opening(bracketShape,-.005,-.029,.003);opening(bracketShape,-.004,.019,.003);
+  const calX=x-.078,calY=axleY+.045;
+  plate(carrier,f.darkAlloy,[calX,calY,-.070],transverse,bracketShape,.013);
+  const caliper=assembly("Ön hidrolik fren kaliperi",[.17,.29,-.36],2);
+  const casting=new T.Shape();casting.moveTo(-.020,-.022);
+  casting.bezierCurveTo(-.033,0,-.021,.027,-.002,.029);casting.lineTo(.020,.021);casting.lineTo(.023,-.016);
+  casting.quadraticCurveTo(.012,-.030,-.020,-.022);
+  opening(casting,0,0,.0115);
+  plate(caliper,f.darkAlloy,[calX,calY,-.087],transverse,casting,.022,.002);
+  rod(caliper,f.darkAlloy,[calX+.013,calY-.016,-.078],[calX+.013,calY-.016,-.038],.006);
+  rod(caliper,f.darkAlloy,[calX+.008,calY+.017,-.079],[calX+.008,calY+.017,-.038],.006);
+  const piston=assembly("Kaliper pistonu",[.20,.30,-.47],3);
+  ring(piston,f.rotor,[calX,calY,-.071],transverse,.0088,.0113,.018);
+  for(const [i,z] of [-.057,-.047].entries()){
+    const pad=assembly(i?"Ön dış fren balatası":"Ön iç fren balatası",[.25+.055*i,.32,-.55-i*.06],2);
+    const padFace=new T.Shape();padFace.moveTo(-.014,-.022);padFace.quadraticCurveTo(-.021,0,-.01,.022);
+    padFace.lineTo(.006,.019);padFace.lineTo(.012,.012);padFace.lineTo(.010,-.017);padFace.closePath();
+    plate(pad,f.darkAlloy,[calX,calY,z],transverse,padFace,.002,.0003);
+    plate(pad,f.tread,[calX,calY,z+.001],transverse,padFace,.003,.0003);
+  }
+  const line=assembly("Ön fren hortumu ve rakorları",[.10,.17,-.27],1);
+  tube(line,f.black,[
+    [calX,calY+.015,-.085],[.525,.286,-.086],[.492,.324,-.080],
+    [.443,.394,-.054],[.401,.466,-.032],[.371,.532,-.028],
+    [.335,.64,-.045],[.306,.796,-.048],[.263,.93,.097],[.219,1.01,.19],
+  ],.0034);
+  ring(line,f.alloy,[calX,calY+.015,-.085],transverse,.0023,.0066,.004);
+}
+
+function rearBrake(assembly:MakeAssembly,f:Finishes,x:number){
+  const drum=assembly("Arka kampana ve fren tablası",[-.39,-.05,.34],2);
+  ring(drum,f.darkAlloy,[x,axleY,.022],transverse,.055,.063,.035,44);
+  ring(drum,f.alloy,[x,axleY,.046],transverse,.012,.062,.006,44);
+  for(let i=0;i<2;i++){
+    const shoe=assembly(`Arka kampana pabucu ${i+1}`,[-.37+.13*i,-.16,.45+.08*i],2);
+    const lining=new T.Shape();lining.absarc(0,0,.054,.15,Math.PI-.12,false);lining.absarc(0,0,.044,Math.PI-.12,.15,true);lining.closePath();
+    const item=plate(shoe,f.alloy,[x,axleY,.006],transverse,lining,.019);
+    item.rotation.z=Math.PI*i;
+    const outer=new T.Shape();outer.absarc(0,0,.0559,.23,Math.PI-.23,false);outer.absarc(0,0,.052,Math.PI-.23,.23,true);outer.closePath();
+    plate(shoe,f.tread,[x,axleY,.006],transverse,outer,.019,0).rotation.z=Math.PI*i;
+    const spring=assembly(`Kampana geri çekme yayı ${i+1}`,[-.55+i*.13,-.17,.54],3);
+    const dx=i?.037:-.037;
+    coil(spring,f.rotor,[x+dx,axleY-.016,.028],[x+dx,axleY+.016,.028],.0022,.0008,7);
+  }
+  const arm=assembly("Arka fren kamı ve kumanda kolu",[-.36,-.25,.39],2);
+  rod(arm,f.rotor,[x-.046,axleY,.007],[x-.046,axleY,.060],.0046);
+  rod(arm,f.alloy,[x-.046,axleY,.059],[x-.018,axleY+.047,.059],.0065,.0044,8);
+}
+
+export function buildWheel(assembly: MakeAssembly, f: Finishes, x:number, front:boolean) {
+  const name=front?"Ön":"Arka", direction=front?1:-1;
+  const tyre=assembly(name+" yol lastiği",front?[.57,.07,-.25]:[-.91,-.08,.20],1);
+  const rim=assembly(name+" beş kollu alaşım jant",front?[.18,-.04,.12]:[-.44,-.12,.06],1);
+  tireCasing(tyre,f,x);
+  const center:Point=[x,axleY,0];
+  turned(rim,f.darkAlloy,center,transverse,[
+    [.136,-.030],[.146,-.041],[.154,-.041],[.157,-.038],[.153,-.034],[.146,-.025],
+    [.143,-.015],[.143,.016],[.146,.025],[.153,.034],[.157,.038],[.154,.041],[.146,.041],[.136,.03],[.136,-.03],
+  ],72);
+  for(const side of [-1,1]) {
+    turned(rim,f.alloy,center,transverse,[[.148,.04*side],[.151,.0415*side],[.154,.041*side]],72);
+  }
+  sweptSpokes(rim,f,x);
+  turned(rim,f.darkAlloy,center,transverse,[[.012,-.046],[.031,-.046],[.038,-.033],[.044,-.021],[.043,.017],[.03,.042],[.023,.046],[.012,.046],[.012,-.046]]);
+  const stem=assembly(name+" jant sibobu",[direction*.37,.04,.21],3);
+  tube(stem,f.rubber,[[x+.129,axleY+.055,.017],[x+.12,axleY+.051,.023],[x+.116,axleY+.049,.029]],.0034);
+  rod(stem,f.darkAlloy,[x+.116,axleY+.049,.028],[x+.110,axleY+.047,.036],.0032,.0032,10);
+  for(const [i,s] of [-1,1].entries()){
+    const bearing=assembly(name+(s<0?" sol":" sağ")+" göbek rulmanı",[direction*(.21+.074*i),-.17,-.29+.56*i],3);
+    wheelBearing(bearing,f,[x,axleY,s*.036],.0075,.016);
+    const spacer=assembly(name+(s<0?" sol":" sağ")+" teker ara burcu",[direction*(.23+.074*i),-.18,-.39+.77*i],3);
+    ring(spacer,f.alloy,[x,axleY,s*.05],transverse,.0075,.0135,.019);
+  }
+  if(front){
+    const axle=assembly("Ön teker aks mili",[.29,-.19,.52],3);
+    rod(axle,f.chrome,[x,axleY,-.083],[x,axleY,.078],.0075);
+    rod(axle,f.alloy,[x,axleY,.078],[x,axleY,.083],.0124,.012,6);
+    const nut=assembly("Ön aks kilit somunu",[.27,-.16,-.53],3);
+    ring(nut,f.alloy,[x,axleY,-.078],transverse,.0065,.012,.007,6);
+    frontDisc(assembly,f,x);
+  }else rearBrake(assembly,f,x);
 }
