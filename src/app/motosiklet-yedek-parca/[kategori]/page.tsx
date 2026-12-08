@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
   const category = await resolveCategory(params);
   return {
     title: `${category.name} | Motosiklet Yedek Parça Kataloğu`,
-    description: category.description + " Parça türlerini inceleyin, modelinize uygun parçayı Efe Motor’a danışın.",
+    description: category.description + " Parça türlerini keşfedin ve Efe Motor mağazasında bu gruptaki ürünleri inceleyin.",
     alternates: { canonical: categoryPath(category) },
   };
 }

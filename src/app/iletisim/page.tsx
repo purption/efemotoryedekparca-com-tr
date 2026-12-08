@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { business, whatsappMessageUrl } from "../../data/business";
+import { business } from "@/data/business";
 import "../company.css";
 
 export const metadata: Metadata = {
   title: "İletişim",
-  description: "Motosikletiniz için yedek parça ve model uyumu hakkında bilgi almak üzere Efe Motor’a WhatsApp veya telefonla ulaşın.",
+  description: "Efe Motor Yedek Parça’nın telefon numarası, WhatsApp iletişim bilgileri ve online mağaza adresi.",
   alternates: { canonical: "/iletisim/" },
 };
 
@@ -18,7 +18,6 @@ export default function ContactPage() {
         </nav>
         <header className="company-heading">
           <h1>İletişim</h1>
-          <p>Motosikletiniz için aradığınız parçayı veya model uyumuyla ilgili sorularınızı bize iletin.</p>
         </header>
         <section className="contact-layout" aria-label="İletişim seçenekleri">
           <div className="contact-primary">
@@ -26,11 +25,8 @@ export default function ContactPage() {
               <path d="M28 15.3a11.8 11.8 0 0 1-17.5 10.4L4 27.5l1.8-6.1A11.8 11.8 0 1 1 28 15.3Z" />
               <path d="M12 10.3c-.7-.4-1.7.4-1.7 1.6 0 3.2 3.9 7.2 7.6 8.1 1.9.4 2.8-.5 3-1.8l-2.8-1.5-1.1 1c-1.6-.7-3-2-3.9-3.7l.9-1.2-1.2-2.5Z" />
             </svg>
-            <h2>WhatsApp’tan yazın</h2>
-            <p>Aradığınız parçanın adını, varsa kodunu veya fotoğrafını gönderin. Motosikletinizin marka, model ve üretim yılını da ekleyin.</p>
-            <a className="company-button" href={whatsappMessageUrl("Merhaba, motosikletim için yedek parça hakkında bilgi almak istiyorum.")}>
-              WhatsApp’ta görüşme başlat
-            </a>
+            <h2>WhatsApp</h2>
+            <a className="company-button" href={business.whatsappUrl}>Sohbeti aç</a>
           </div>
           <div className="contact-details">
             <section>
@@ -38,9 +34,8 @@ export default function ContactPage() {
               <a className="contact-number" href={business.phoneHref}>{business.phoneDisplay}</a>
             </section>
             <section>
-              <h2>Parçanın adını mı arıyorsunuz?</h2>
-              <p>Motor, fren, elektrik ve diğer parça gruplarını katalogda inceleyebilirsiniz.</p>
-              <Link className="company-text-link" href="/motosiklet-yedek-parca/">Yedek parça kataloğu</Link>
+              <h2>Online mağaza</h2>
+              <a className="company-text-link" href={business.storeUrl}>efemotoryedekparca.com</a>
             </section>
           </div>
         </section>

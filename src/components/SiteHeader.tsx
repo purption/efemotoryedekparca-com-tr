@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { Menu, Phone, Search, Store, X } from "lucide-react";
+import { Menu, Search, Store, X } from "lucide-react";
 import { business } from "@/data/business";
 
 const pages = [
@@ -37,10 +37,6 @@ export default function SiteHeader() {
 
   return (
     <header className="site-header">
-      <div className="utility"><div className="shell utility-inner">
-        <span><span className="utility-mark" aria-hidden="true" />Motosiklet yedek parça rehberi</span>
-        <a href={business.phoneHref}><Phone size={13} aria-hidden="true" /> {business.phoneDisplay}</a>
-      </div></div>
       <div className="header-main shell">
         <Link prefetch={false} className="header-logo" href="/" aria-label="Efe Motor Yedek Parça ana sayfa" onClick={() => setMenuOpen(false)}>
           <img src="/brands/logo.webp" width="150" height="54" alt="Efe Motor Yedek Parça" />
@@ -61,7 +57,7 @@ export default function SiteHeader() {
         <div className="dialog-body">
           <div className="dialog-title"><h2 id="search-title">Katalogda parça ara</h2><button type="button" aria-label="Aramayı kapat" onClick={() => searchDialog.current?.close()}><X /></button></div>
           <form action="/motosiklet-yedek-parca/" method="get" className="search-form" role="search">
-            <label htmlFor="header-query">Parça adı, kategori veya parça kodu</label>
+            <label htmlFor="header-query">Parça, marka veya model adı</label>
             <div><input id="header-query" ref={searchInput} type="search" name="q" placeholder="Örn. fren diski" maxLength={120} required />
               <button type="submit" className="button primary"><Search size={17} /> Ara</button></div>
           </form>

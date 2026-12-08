@@ -24,7 +24,7 @@ Canonical adresleri ve site haritası varsayılan olarak `https://efemotoryedekp
 
 ## İçerik
 
-Ana sayfadaki seçici, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Her modelin kendi tanıtım adresi vardır. Örneğin `/tvs-jupiter-yedek-parca-110cc-125cc/` sayfasındaki mağaza düğmesi 110 cc ve 125 cc parçalarının bulunduğu koleksiyonu açar. Önceki `/markalar/[marka]/[model]/` adresleri yeni tanıtım sayfalarına yönlendirir.
+Markalar bölümü, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Her modelin kendi tanıtım adresi vardır. Örneğin `/tvs-jupiter-yedek-parca-110cc-125cc/` sayfasındaki mağaza düğmesi 110 cc ve 125 cc parçalarının bulunduğu koleksiyonu açar. Önceki `/markalar/[marka]/[model]/` adresleri yeni tanıtım sayfalarına yönlendirir.
 
 Model koleksiyonlarının bağlantıları `src/data/model-store.ts`, parça gruplarının mağaza bağlantıları `src/data/catalog-store.ts` içindedir. Kategori açıklamaları `src/data/catalog.ts` ve modele göre parça örnekleri `src/data/model-parts.json` dosyalarındadır. İletişim bilgileri `src/data/business.ts` dosyasından yönetilir.
 
@@ -32,6 +32,6 @@ Model koleksiyonlarının bağlantıları `src/data/model-store.ts`, parça grup
 
 Ana sayfadaki scooter bu proje için Three.js ile modellenmiştir. Dış oranlar ve görünüm için TVS Jupiter 125 Disc esas alınmıştır. İç bileşenler ve ayrılma hareketi tanıtım amaçlıdır. [Üreticinin model ve teknik özellikler sayfası](https://www.tvsmotor.com/tvs-jupiter-125/disc)
 
-`src/components/jupiter/` içinde kaporta, kokpit, yürüyen aksam, motor ve CVT bileşenleri ayrı geometrilerle çizilmiştir. Her sökülebilir bileşenin konumu ve ayrılma evresi modelde tanımlanır. Kontroller hem otomatik döngüyü hem de elle incelemeyi destekler. Hareket azaltma tercihi etkinse model sabit açılır.
+`src/components/jupiter/` içinde kaporta, kokpit, yürüyen aksam, motor ve CVT bileşenleri ayrı geometrilerle çizilmiştir. Model sürüklenerek veya yön tuşlarıyla döndürülebilir. Parçalar otomatik bir döngüde ayrılır ve yeniden birleşir. Hareket azaltma tercihi etkinse model sabit açılır.
 
 İlk görüntü, etkileşimli sahneden alınmış yerel bir WebP dosyasıdır. Üç boyutlu sahne WebGL 2 destekleyen cihazlarda yüklenir. Metal ve cam üzerindeki yansımalar için Sergej Majboroda’nın CC0 lisanslı stüdyo çekiminin küçültülmüş HDR sürümü kullanılır. [Poly Haven · Studio Small 08](https://polyhaven.com/a/studio_small_08)

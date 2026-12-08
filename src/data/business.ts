@@ -6,7 +6,3 @@ export const business = {
   phoneHref: "tel:+905535022916",
   whatsappUrl: "https://wa.me/905535022916",
 } as const;
-
-export function whatsappMessageUrl(message: string) {
-  return `${business.whatsappUrl}?text=${encodeURIComponent(message)}`;
-}

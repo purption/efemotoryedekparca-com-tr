@@ -67,7 +67,7 @@
   font: inherit;
   font-size: 1rem;
 }
-.catalog-search button, .catalog-enquiry a {
+.catalog-search button, .catalog-models a {
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -78,7 +78,7 @@
   background: var(--accent);
   font-weight: 700;
 }
-.catalog-search button:hover, .catalog-enquiry a:hover { background: #00548f; }
+.catalog-search button:hover, .catalog-models a:hover { background: #00548f; }
 .catalog-section-head {
   display: flex;
   align-items: baseline;
@@ -117,15 +117,15 @@
 .catalog-part-content { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .catalog-part-copy, .catalog-part-examples, .catalog-related { padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .catalog-part-content h2, .catalog-related h2 { font-size: clamp(1.75rem, 2.5vw, 2.5rem); }
-.catalog-part-copy p, .catalog-enquiry p { margin: .8rem 0 0; font-size: 1.0625rem; line-height: 1.65; }
+.catalog-part-copy p, .catalog-models p { margin: .8rem 0 0; font-size: 1.0625rem; line-height: 1.65; }
 .catalog-part-copy p { max-width: 44rem; color: #445568; }
 .catalog-part-examples { margin-top: 2rem; }
 .catalog-part-examples ul { margin-top: .85rem; }
 .catalog-part-examples li { border-bottom: 1px solid var(--line); padding: .6rem 0; font-size: 1.025rem; }
-.catalog-enquiry { padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--navy); color: #fff; border-left: .3rem solid var(--electric); }
-.catalog-enquiry p { color: #d8e5ef; }
-.catalog-enquiry a { margin-top: 1.35rem; background: var(--electric); color: #081c2b; }
-.catalog-enquiry a:hover { background: #76caff; }
+.catalog-models { padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--navy); color: #fff; border-left: .3rem solid var(--electric); }
+.catalog-models p { color: #d8e5ef; }
+.catalog-models a { margin-top: 1.35rem; background: var(--electric); color: #081c2b; }
+.catalog-models a:hover { background: #76caff; }
 .catalog-related { margin-top: clamp(2.25rem, 5vw, 4.5rem); }
 .catalog-related > div { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.2rem; }
 .catalog-related a { display: inline-flex; background: #fff; align-items: center; min-height: 2.75rem; border: 1px solid var(--line); padding: .6rem .9rem; }

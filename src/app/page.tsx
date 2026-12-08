@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, Headset, LayoutGrid, MessageCircle, Store } from "lucide-react";
-import ModelPicker from "@/components/ModelPicker";
+import { LayoutGrid, Store } from "lucide-react";
 import JupiterViewer from "@/components/JupiterViewer";
 import { categories, categoryPath, catalogPath } from "@/data/catalog";
-import { brands, modelPath } from "@/data/brands";
+import { brands } from "@/data/brands";
 import { modelStoreUrl } from "@/data/model-store";
 import { business } from "@/data/business";
 import { siteOrigin } from "@/data/site";
 
+const title = "Motosiklet Yedek Parça Kataloğu | Efe Motor";
+const description = "Markalara ve modellere göre motosiklet yedek parçalarını inceleyin. TVS Jupiter 110 ve 125 cc parçaları ile diğer modellerin koleksiyonlarına Efe Motor mağazasında ulaşın.";
+
 export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website", locale: "tr_TR", siteName: "Efe Motor Yedek Parça", url: "/",
-    title: "Efe Motor | Motosiklet Yedek Parça Rehberi",
-    description: "TVS Jupiter 125’i üç boyutlu inceleyin. Motosikletinizin marka ve modelini seçerek Efe Motor mağazasında ilgili yedek parçalara ulaşın.",
+    title, description,
     images: [{ url: "/images/jupiter-125-social.webp", width: 1200, height: 630, alt: "Efe Motor için modellenen TVS Jupiter 125" }],
   },
 };
@@ -28,16 +31,14 @@ export default function Home() {
       "@context": "https://schema.org", "@type": "Organization", name: business.name,
       url: siteOrigin, logo: siteOrigin + "/brands/logo.webp", telephone: "+905535022916",
     })}} />
-    <div className="home-intro">
     <section className="hero" aria-labelledby="hero-title">
       <div className="shell hero-inner">
         <div className="hero-copy">
-          <div className="kicker hero-kicker"><i aria-hidden="true" /> MOTOSİKLET YEDEK PARÇA REHBERİ</div>
+          <div className="kicker hero-kicker"><i aria-hidden="true" /> MOTOSİKLET YEDEK PARÇA KATALOĞU</div>
           <h1 id="hero-title">TVS JUPITER <em>125</em></h1>
-          <p>Jupiter 125’i döndürün. Kaportadan piston segmanlarına kadar parçaları adım adım inceleyin. Modelinize uygun yedek parçaları Efe Motor mağazasında bulun.</p>
+          <p>TVS Jupiter 125’i döndürerek parçalarını inceleyin. Jupiter 110 ve 125 cc için fren, kaporta ve aktarma parçalarını Efe Motor mağazasında bulabilirsiniz.</p>
           <div className="hero-actions">
             <a className="button primary" href={modelStoreUrl(tvs, "Jupiter")}><Store size={17} aria-hidden="true" />Mağazada parçaları gör</a>
-            <Link prefetch={false} className="button glass" href={modelPath(tvs, "Jupiter")}><BookOpen size={17} aria-hidden="true" />Jupiter rehberi</Link>
           </div>
           <dl className="hero-specs" aria-label="Jupiter 125 Disc teknik özellikleri">
             <div><dt>Motor hacmi</dt><dd>124,8 cc</dd></div>
@@ -48,8 +49,6 @@ export default function Home() {
         <JupiterViewer />
       </div>
     </section>
-    <ModelPicker />
-    </div>
     <section className="home-catalog" aria-labelledby="category-title">
       <div className="shell">
         <div className="section-heading"><div>
@@ -73,12 +72,6 @@ export default function Home() {
           </Link>
         )}</div>
       </div>
-    </section>
-    <section className="home-support" aria-labelledby="support-title">
-      <div className="shell support-inner"><div className="support-lead"><div className="support-icon"><Headset size={32} strokeWidth={1.6} /></div><div>
-        <h2 id="support-title">Parçanın uyumundan emin misiniz?</h2>
-        <p>Marka, model ve üretim yılını paylaşın. Uygun parçayı birlikte belirleyelim.</p>
-      </div></div><a className="button primary" href={business.whatsappUrl}><MessageCircle size={18} />WhatsApp’tan yazın</a></div>
     </section>
   </main>;
 }

@@ -4,12 +4,9 @@ import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { createJupiterModel } from "./model";
 import { prepareModel, type PoseEnvelope } from "./viewer-batches";
 
-export type JupiterState = { playing: boolean; separated: boolean; percent: number; partCount: number };
 export type JupiterControls = {
   rotate: (radians: number) => void;
-  toggleParts: () => void;
   togglePlayback: () => void;
-  seek: (percent: number) => void;
   setVisible: (value: boolean) => void;
   setReducedMotion: (value: boolean) => void;
   dispose: () => void;
@@ -188,7 +185,7 @@ export function createJupiterViewer(
   canvas: HTMLCanvasElement,
   stage: HTMLElement,
   reducedMotion: boolean,
-  onState: (state: JupiterState) => void,
+  onPlaybackChange: (playing: boolean) => void,
   onFailure: () => void,
   studioData: ArrayBuffer | null,
   opticsAtlas?: HTMLImageElement,
@@ -312,16 +309,6 @@ export function createJupiterViewer(
     let dirty = true;
     let previousTime: number | undefined;
     let lastDraw = -Infinity;
-    let manual: { from: number; to: number; elapsed: number; duration: number } | null = null;
-    let reported: JupiterState | undefined;
-
-    function report() {
-      const separated = manual ? manual.to > .5 : amount >= .5;
-      const percent = Math.round(amount * 100);
-      if (reported?.playing === playing && reported.separated === separated && reported.percent === percent) return;
-      reported = { playing, separated, percent, partCount: parts.length };
-      onState(reported);
-    }
 
     function draw() {
       if (fittedYaw !== pivot.rotation.y) {
@@ -360,7 +347,7 @@ export function createJupiterViewer(
     function tick(now: number) {
       frameId = 0;
       if (!visible || disposed) return;
-      if (compactBudget && (playing || manual) && !dirty && now - lastDraw < 1000 / 33) {
+      if (compactBudget && playing && !dirty && now - lastDraw < 1000 / 33) {
         schedule();
         return;
       }
@@ -368,11 +355,7 @@ export function createJupiterViewer(
       previousTime = now;
       let nextAmount = amount;
       let nextScan = scan.value;
-      if (manual) {
-        manual.elapsed += dt;
-        nextAmount = THREE.MathUtils.lerp(manual.from, manual.to, Math.min(1, manual.elapsed / manual.duration));
-        if (manual.elapsed >= manual.duration) manual = null;
-      } else if (playing) {
+      if (playing) {
         seconds = (seconds + dt) % loopDuration;
         nextAmount = separationAt(seconds);
         nextScan = seconds >= scanStart && seconds < scanStart + scanDuration
@@ -388,10 +371,9 @@ export function createJupiterViewer(
         dirty = true;
       }
       if (dirty) draw();
-      report();
       const delay = playing ? holdRemaining(seconds) : 0;
       if (delay > .025) holdTimer = window.setTimeout(schedule, delay * 1000);
-      else if (playing || manual) schedule();
+      else if (playing) schedule();
       else previousTime = undefined;
     }
 
@@ -414,7 +396,7 @@ export function createJupiterViewer(
     resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(stage);
     canvas.addEventListener("webglcontextlost", contextLost);
-    report();
+    onPlaybackChange(playing);
 
     return {
       rotate(radians) {
@@ -423,43 +405,10 @@ export function createJupiterViewer(
         dirty = true;
         schedule();
       },
-      toggleParts() {
-        const to = (manual ? manual.to > .5 : amount >= .5) ? 0 : 1;
-        playing = false;
-        scan.value = -2;
-        seconds = to === 1 ? openStart + moveDuration : 0;
-        if (reducedMotion) {
-          amount = to;
-          setParts(amount);
-          manual = null;
-        } else {
-          manual = { from: amount, to, elapsed: 0, duration: Math.max(.2, moveDuration * Math.abs(to - amount) * .8) };
-        }
-        previousTime = undefined;
-        dirty = true;
-        report();
-        schedule();
-      },
       togglePlayback() {
-        if (manual) {
-          seconds = openStart + amount * moveDuration;
-          manual = null;
-        }
         playing = !playing;
         previousTime = undefined;
-        report();
-        schedule();
-      },
-      seek(percent) {
-        manual = null;
-        playing = false;
-        amount = THREE.MathUtils.clamp(percent / 100, 0, 1);
-        seconds = openStart + amount * moveDuration;
-        scan.value = -2;
-        setParts(amount);
-        dirty = true;
-        previousTime = undefined;
-        report();
+        onPlaybackChange(playing);
         schedule();
       },
       setVisible(value) {
@@ -472,16 +421,18 @@ export function createJupiterViewer(
         } else schedule();
       },
       setReducedMotion(value) {
+        if (value === reducedMotion) return;
         reducedMotion = value;
-        if (!value) return;
-        playing = false;
-        manual = null;
-        amount = 0;
-        seconds = 0;
-        scan.value = -2;
-        setParts(0);
-        dirty = true;
-        report();
+        playing = !reducedMotion;
+        previousTime = undefined;
+        if (reducedMotion) {
+          amount = 0;
+          seconds = 0;
+          scan.value = -2;
+          setParts(0);
+          dirty = true;
+        }
+        onPlaybackChange(playing);
         schedule();
       },
       dispose,

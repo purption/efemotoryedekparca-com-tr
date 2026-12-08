@@ -78,15 +78,12 @@
 .contact-primary h2,
 .about-copy h2 { font-size: clamp(2rem, 4vw, 3.25rem); }
 
-.contact-primary p,
-.contact-details p,
 .about-copy p {
   margin: 1rem 0 0;
   font-size: 1.0625rem;
   line-height: 1.65;
 }
 
-.contact-primary p { color: #d8e5ef; }
 .contact-primary .company-button { margin-top: 1.85rem; }
 
 .company-page .company-button {
@@ -104,11 +101,11 @@
 }
 
 .company-page .company-button:hover { background: #00548f; }
-.contact-primary .company-button, .model-support .company-button {
+.contact-primary .company-button {
   background: var(--electric);
   color: #081c2b;
 }
-.contact-primary .company-button:hover, .model-support .company-button:hover { background: #76caff; }
+.contact-primary .company-button:hover { background: #76caff; }
 .company-page a:focus-visible { outline: 3px solid var(--electric); outline-offset: 4px; }
 
 .contact-details section {
@@ -129,7 +126,6 @@
   text-decoration: none;
 }
 .contact-number:hover { color: var(--accent); }
-.contact-details p,
 .about-copy p { color: #445568; }
 
 .company-page .company-text-link {
@@ -244,16 +240,15 @@
 .model-part-list { border-top: 2px solid var(--accent); padding-top: 1.25rem; }
 .model-part-list ul { margin: 1.25rem 0 0; padding: 0; list-style: none; }
 .model-part-list li { padding-block: .85rem; border-top: 1px solid var(--line); font-weight: 550; }
-.model-part-list > p, .model-support p { max-width: 43rem; margin: .9rem 0 0; line-height: 1.65; font-size: 1.0625rem; }
+.model-part-list > p, .model-reference p { max-width: 43rem; margin: .9rem 0 0; line-height: 1.65; font-size: 1.0625rem; }
 .model-part-list > p { color: #445568; }
-.model-support {
+.model-reference {
   padding: clamp(1.4rem, 3vw, 2.55rem);
   border-top: .22rem solid var(--electric);
   background: linear-gradient(120deg, var(--navy), #21364c);
   color: #fff;
 }
-.model-support p { color: #d8e5ef; }
-.model-support .company-button { margin-top: 1.35rem; }
+.model-reference p { color: #d8e5ef; }
 .model-crumb { display: inline-flex; align-items: center; gap: .65rem; }
 .company-heading .model-store-button { margin-top: 1.25rem; background: var(--electric); color: #081c2b; }
 .company-heading .model-store-button:hover { background: #76caff; }

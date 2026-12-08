@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { brands, modelLandingSlug, modelPath } from "@/data/brands";
-import { whatsappMessageUrl } from "@/data/business";
 import modelParts from "@/data/model-parts.json";
 import { modelStoreUrl, referencedProductUrl } from "@/data/model-store";
 import { siteOrigin } from "@/data/site";
@@ -109,12 +108,11 @@ export default async function ModelLandingPage({ params }: ModelPageProps) {
               {directProduct ? `${parts[0]} ürününü mağazada aç` : `Tüm ${model} parçalarını mağazada gör`}
             </a>
           </section>
-          <aside className="model-support" aria-labelledby="model-enquiry">
-            <h2 id="model-enquiry">{isJupiter ? "Hangi Jupiter sürümü?" : "Model uyumunu kontrol edin"}</h2>
+          <aside className="model-reference" aria-labelledby="model-reference">
+            <h2 id="model-reference">{isJupiter ? "Jupiter 110 ve 125 parça kodları" : "Model yılı ve parça kodu"}</h2>
             <p>{isJupiter
-              ? "Önce ruhsattaki motor hacmini ve model yılını kontrol edin. Örneğin KL060060 kodlu CDI, Jupiter 125 koleksiyonunda yer alır. Elektronik parça seçerken sökülen ünitenin kodunu ve soketini ürün fotoğrafıyla karşılaştırın."
-              : `${name} için parça seçerken motor hacmini ve model yılını ürün açıklamasıyla karşılaştırın. Eski parçanın kodunu veya bağlantı yerlerinin fotoğrafını ekibimize iletebilirsiniz.`}</p>
-            <a className="company-button" href={whatsappMessageUrl(`Merhaba, ${name} için parça uyumunu kontrol etmek istiyorum.`)}>Parça uyumunu sor</a>
+              ? "K62214801B kodu Jupiter 110 Euro 5’in metal mavi ön göğüs paneline, KL060060 kodu ise Jupiter 125’in CDI ünitesine aittir. Koleksiyonda arama yaparken parça kodunu, motor hacmini ve model yılını birlikte kontrol edebilirsiniz."
+              : `Mağazada ${name} parçalarını incelerken ürün açıklamasındaki motor hacmini ve model yılını motosikletinizle karşılaştırabilirsiniz. Parça kodu bulunan ürünlerde aynı kodu mağazanın arama alanında da kullanabilirsiniz.`}</p>
           </aside>
         </div>
         <a className="company-text-link brand-catalog-link" href={`/markalar/${brand.slug}/`}>Tüm {brand.name} modelleri</a>

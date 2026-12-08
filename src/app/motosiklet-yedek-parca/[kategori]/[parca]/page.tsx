@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, catalogPath, categoryPath, partPath } from "@/data/catalog";
-import { whatsappMessageUrl } from "@/data/business";
 import { partStoreUrl } from "@/data/catalog-store";
 import { CatalogNav } from "../../_components/CatalogNav";
 
@@ -36,7 +35,6 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
 export default async function PartPage({ params }: RouteProps) {
   const { category, part } = await resolvePart(params);
   const related = category.parts.filter(item => item.slug !== part.slug).slice(0, 4);
-  const enquiryUrl = whatsappMessageUrl(`Merhaba, ${category.name} grubundaki ${part.name} hakkında bilgi almak istiyorum.`);
   return (
     <main id="icerik" className="catalog-page">
       <div className="shell">
@@ -58,10 +56,10 @@ export default async function PartPage({ params }: RouteProps) {
               </section>
             )}
           </div>
-          <aside className="catalog-enquiry">
-            <h2>Modelinize uygun mu?</h2>
-            <p>Motosikletinizin marka, model ve üretim yılını paylaşın. Varsa eski parçanın kodunu veya fotoğrafını da ekleyin.</p>
-            <a href={enquiryUrl}>WhatsApp’tan parça sor</a>
+          <aside className="catalog-models">
+            <h2>Modele göre yedek parçalar</h2>
+            <p>Motosikletinizin markasını ve modelini seçerek o modelin mağaza koleksiyonunu açabilirsiniz.</p>
+            <Link href="/markalar/">Marka ve model seç</Link>
           </aside>
         </div>
         <section className="catalog-related" aria-labelledby="related-title">
