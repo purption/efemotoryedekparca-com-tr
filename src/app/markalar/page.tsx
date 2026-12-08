@@ -5,7 +5,7 @@ import "../company.css";
 
 export const metadata: Metadata = {
   title: "Motosiklet Markaları",
-  description: "Honda, Yamaha, Mondial, Kuba, RKS, TVS, Bajaj ve Arora motosiklet modellerini inceleyin, aradığınız parçanın uyumunu sorun.",
+  description: "Honda, Yamaha, Mondial, Kuba, RKS, TVS, Bajaj ve Arora modellerine göre motosiklet yedek parçalarını inceleyin ve Efe Motor mağaza koleksiyonlarına ulaşın.",
   alternates: { canonical: "/markalar/" },
 };
 
@@ -18,7 +18,7 @@ export default function BrandsPage() {
         </nav>
         <header className="company-heading">
           <h1>Motosiklet markaları</h1>
-          <p>Motosikletinizin markasını seçip listeden modelinizi bulun. Aradığınız parçanın o modele uyumunu ekibimize sorabilirsiniz.</p>
+          <p>Motosikletinizin markasını ve modelini seçin. Modele göre parça örneklerini inceleyebilir, Efe Motor mağazasında ilgili koleksiyona geçebilirsiniz.</p>
         </header>
         <ul className="brand-grid" aria-label="Motosiklet markaları">
           {brands.map((brand) => (

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { business } from "@/data/business";
 import "../company.css";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function AboutPage() {
             <p>Honda, Yamaha, Mondial, Kuba, RKS ve TVS gibi markaların motosikletlerine yönelik parçalarla çalışıyoruz. Kataloğumuzda silindir ve pistondan fren diskine, far grubundan zincir ve dişliye kadar parçaları motosikletteki görevlerine göre bulabilirsiniz.</p>
             <p>Benzer görünen iki parça, aynı modelin farklı yıllarında değişebilir. Uyum hakkında bilgi almak için ekibimizle parçanın kodunu ve motosikletinizin bilgilerini paylaşabilirsiniz.</p>
             <div className="about-actions">
-              <Link className="company-button" href="/motosiklet-yedek-parca/">Kataloğu incele</Link>
+              <a className="company-button" href={business.storeUrl}>Efe Motor mağazasına git</a>
               <Link className="company-text-link" href="/iletisim/">Bize ulaşın</Link>
             </div>
           </div>

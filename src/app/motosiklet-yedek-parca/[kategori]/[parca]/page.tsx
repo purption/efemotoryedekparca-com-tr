@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, catalogPath, categoryPath, partPath } from "@/data/catalog";
 import { whatsappMessageUrl } from "@/data/business";
+import { partStoreUrl } from "@/data/catalog-store";
 import { CatalogNav } from "../../_components/CatalogNav";
 
 type RouteProps = { params: Promise<{ kategori: string; parca: string }> };
@@ -40,7 +41,10 @@ export default async function PartPage({ params }: RouteProps) {
     <main id="icerik" className="catalog-page">
       <div className="shell">
         <CatalogNav category={category} part={part} />
-        <header className="catalog-heading"><h1>{part.name}</h1></header>
+        <header className="catalog-heading">
+          <h1>{part.name}</h1>
+          <a className="button primary category-store-link" href={partStoreUrl(category, part)}>Mağazadaki ürünleri incele</a>
+        </header>
         <div className="catalog-part-content">
           <div>
             <section className="catalog-part-copy">

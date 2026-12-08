@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categories, categoryPath, partPath } from "@/data/catalog";
+import { categoryStoreUrl } from "@/data/catalog-store";
 import { CatalogNav } from "../_components/CatalogNav";
 
 type RouteProps = { params: Promise<{ kategori: string }> };
@@ -33,7 +34,10 @@ export default async function CategoryPage({ params }: RouteProps) {
       <div className="shell">
         <CatalogNav category={category} />
         <header className={`catalog-heading catalog-detail-heading${category.image ? " has-image" : ""}`}>
-          <div><h1>{category.name}</h1><p>{category.description}</p></div>
+          <div>
+            <h1>{category.name}</h1><p>{category.description}</p>
+            <a className="button primary category-store-link" href={categoryStoreUrl(category)}>Bu grubu mağazada incele</a>
+          </div>
           {category.image && <img src={category.image} alt="" width="440" height="220" />}
         </header>
         <section aria-labelledby="catalog-parts">

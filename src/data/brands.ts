@@ -14,8 +14,13 @@ export function modelSlug(model: string) {
     .replace(/^-+|-+$/g, "");
 }
 
+export function modelLandingSlug(brand: Brand, model: string) {
+  if (brand.slug === "tvs" && model === "Jupiter") return "tvs-jupiter-yedek-parca-110cc-125cc";
+  return `${brand.slug}-${modelSlug(model)}-yedek-parca`;
+}
+
 export function modelPath(brand: Brand, model: string) {
-  return `/markalar/${brand.slug}/${modelSlug(model)}/`;
+  return `/${modelLandingSlug(brand, model)}/`;
 }
 
 // Model and series names follow the brand menu at https://efemotoryedekparca.com/.

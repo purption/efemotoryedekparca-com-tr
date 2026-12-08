@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { brands, modelPath } from "../../../data/brands";
-import { whatsappMessageUrl } from "../../../data/business";
+import { modelStoreUrl } from "../../../data/model-store";
 import "../../company.css";
 
 type BrandPageProps = { params: Promise<{ marka: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: BrandPageProps): Promise<Meta
   const brand = await getBrand(params);
   return {
     title: `${brand.name} Yedek Parça ve Modeller`,
-    description: `${brand.name} motosiklet modellerini inceleyin. ${brand.models.slice(0, 3).join(", ")} ve diğer modeller için parça uyumu hakkında Efe Motor’dan bilgi alın.`,
+    description: `${brand.name} motosiklet modellerini inceleyin. ${brand.models.slice(0, 3).join(", ")} ve diğer modeller için yedek parça rehberlerine ve Efe Motor mağaza koleksiyonlarına ulaşın.`,
     alternates: { canonical: `/markalar/${brand.slug}/` },
   };
 }
@@ -44,7 +44,7 @@ export default async function BrandPage({ params }: BrandPageProps) {
         <header className="company-heading brand-heading">
           <div>
             <h1>{brand.name} yedek parça</h1>
-            <p>Modelinizi seçip yedek parça sayfasını açın veya listeden doğrudan ekibimize ulaşın.</p>
+            <p>Modelinizi seçerek yedek parça örneklerini inceleyin. Her modelin mağaza bağlantısından o modele ait koleksiyonu açabilirsiniz.</p>
           </div>
           <div className="brand-heading-logo">
             <Image src={`/brands/${brand.slug}.webp`} alt="" width={180} height={92} />
@@ -60,10 +60,10 @@ export default async function BrandPage({ params }: BrandPageProps) {
                 </a>
                 <a
                   className="brand-model-enquiry"
-                  href={whatsappMessageUrl(`Merhaba, ${brand.name} ${model} için yedek parça hakkında bilgi almak istiyorum.`)}
-                  aria-label={`${brand.name} ${model} için WhatsApp’tan parça sor`}
+                  href={modelStoreUrl(brand, model)}
+                  aria-label={`${brand.name} ${model} koleksiyonunu Efe Motor mağazasında aç`}
                 >
-                  WhatsApp’tan sor
+                  Mağazayı aç
                 </a>
               </li>
             ))}

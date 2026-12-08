@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
-import { Headset, Menu, Phone, Search, X } from "lucide-react";
+import { Menu, Phone, Search, Store, X } from "lucide-react";
 import { business } from "@/data/business";
 
 const pages = [
@@ -11,6 +11,7 @@ const pages = [
   ["/motosiklet-yedek-parca/", "Yedek Parçalar"],
   ["/markalar/", "Markalar"],
   ["/hakkimizda/", "Hakkımızda"],
+  ["/iletisim/", "İletişim"],
 ] as const;
 
 export default function SiteHeader() {
@@ -37,7 +38,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="utility"><div className="shell utility-inner">
-        <span><span className="utility-mark" aria-hidden="true" />Motosiklet yedek parça kataloğu</span>
+        <span><span className="utility-mark" aria-hidden="true" />Motosiklet yedek parça rehberi</span>
         <a href={business.phoneHref}><Phone size={13} aria-hidden="true" /> {business.phoneDisplay}</a>
       </div></div>
       <div className="header-main shell">
@@ -47,13 +48,13 @@ export default function SiteHeader() {
         <nav className="desktop-nav" aria-label="Ana menü">{navItems()}</nav>
         <div className="header-actions">
           <button type="button" className="search-trigger" onClick={openSearch} aria-label="Katalogda parça ara" aria-haspopup="dialog"><Search size={21} /></button>
-          <Link prefetch={false} className="button primary header-contact" href="/iletisim/"><Headset size={17} aria-hidden="true" /> İletişim</Link>
+          <a className="button primary header-store" href={business.storeUrl}><Store size={17} aria-hidden="true" /> Mağazaya git</a>
           <button type="button" className="menu-trigger" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
       <nav id="mobile-navigation" className="mobile-nav" aria-label="Mobil menü" hidden={!menuOpen}
         onKeyDown={event => { if (event.key === "Escape") { setMenuOpen(false); document.querySelector<HTMLButtonElement>(".menu-trigger")?.focus(); } }}>
-        {navItems()}<Link prefetch={false} href="/iletisim/" onClick={() => setMenuOpen(false)}>İletişim</Link>
+        {navItems()}<a href={business.storeUrl}>Efe Motor mağazasına git</a>
       </nav>
       <dialog className="search-dialog" ref={searchDialog} aria-labelledby="search-title"
         onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

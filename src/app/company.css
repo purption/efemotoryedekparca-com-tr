@@ -243,10 +243,7 @@
 .model-content h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
 .model-part-list { border-top: 2px solid var(--accent); padding-top: 1.25rem; }
 .model-part-list ul { margin: 1.25rem 0 0; padding: 0; list-style: none; }
-.model-part-list li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); }
-.model-part-list li span { padding-block: .85rem; font-weight: 550; }
-.model-part-list li a { display: inline-flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; color: var(--accent); font-weight: 650; }
-.model-part-list li a:hover { text-decoration: underline; }
+.model-part-list li { padding-block: .85rem; border-top: 1px solid var(--line); font-weight: 550; }
 .model-part-list > p, .model-support p { max-width: 43rem; margin: .9rem 0 0; line-height: 1.65; font-size: 1.0625rem; }
 .model-part-list > p { color: #445568; }
 .model-support {
@@ -257,6 +254,12 @@
 }
 .model-support p { color: #d8e5ef; }
 .model-support .company-button { margin-top: 1.35rem; }
+.model-crumb { display: inline-flex; align-items: center; gap: .65rem; }
+.company-heading .model-store-button { margin-top: 1.25rem; background: var(--electric); color: #081c2b; }
+.company-heading .model-store-button:hover { background: #76caff; }
+.model-heading h1 { font-size: clamp(2.7rem, 5.5vw, 5.5rem); }
+.jupiter-heading { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+.jupiter-heading .model-heading-photo { width: 100%; height: auto; object-fit: contain; }
 
 @media (max-width: 900px) {
   .brand-grid,
@@ -264,9 +267,12 @@
 }
 @media (max-width: 720px) {
   .model-content { grid-template-columns: 1fr; }
+  .jupiter-heading { grid-template-columns: 1fr; gap: 1rem; }
+  .jupiter-heading .model-heading-photo { max-width: 24rem; justify-self: center; }
 }
 @media (max-width: 600px) {
   .brand-heading { flex-direction: column-reverse; align-items: start; gap: 1.25rem; }
+  .model-heading { flex-direction: column; }
   .brand-heading-logo { width: 8.5rem; min-height: 0; padding: .65rem; }
   .brand-heading-logo img { height: 2.75rem; }
   .brand-grid { gap: .65rem; }

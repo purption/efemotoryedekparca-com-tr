@@ -24,4 +24,12 @@ Canonical adresleri ve site haritası varsayılan olarak `https://efemotoryedekp
 
 ## İçerik
 
-Parça grupları ve açıklamaları `src/data/catalog.ts` dosyasındadır. Ana sayfadaki seçici, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Model sayfalarında gösterilen örnek parçalar `src/data/model-parts.json` dosyasında marka kodu ve model adına göre düzenlenir. Telefon ve WhatsApp bilgileri `src/data/business.ts` dosyasındadır. Katalog, marka ve model sayfaları ile site haritası bu verilerden oluşturulur.
+Ana sayfadaki seçici, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Her modelin kendi tanıtım adresi vardır. Örneğin `/tvs-jupiter-yedek-parca-110cc-125cc/` sayfasındaki mağaza düğmesi 110 cc ve 125 cc parçalarının bulunduğu koleksiyonu açar. Önceki `/markalar/[marka]/[model]/` adresleri yeni tanıtım sayfalarına yönlendirir.
+
+Model koleksiyonlarının bağlantıları `src/data/model-store.ts`, parça gruplarının mağaza bağlantıları `src/data/catalog-store.ts` içindedir. Kategori açıklamaları `src/data/catalog.ts` ve modele göre parça örnekleri `src/data/model-parts.json` dosyalarındadır. İletişim bilgileri `src/data/business.ts` dosyasından yönetilir.
+
+## Jupiter 125 modeli
+
+Ana sayfadaki scooter bu proje için Three.js ile modellenmiştir. Dış oranlar ve görünüm için TVS Jupiter 125 Disc esas alınmıştır. İç bileşenler ve ayrılma hareketi tanıtım amaçlıdır. [Üreticinin model ve teknik özellikler sayfası](https://www.tvsmotor.com/tvs-jupiter-125/disc)
+
+`src/components/jupiter/` içindeki geometri ve malzemeler modelin şeklini, `viewer.ts` ise ışık, kamera ve zamanlamayı belirler. Sayfa önce aynı sahneden alınmış yerel WebP görselini sunar. WebGL 2 destekleyen cihazlarda ziyaretçi modeli sürükleyebilir veya ok düğmeleriyle çevirebilir. Hareket azaltma tercihi etkinse animasyon duraklatılmış açılır.
