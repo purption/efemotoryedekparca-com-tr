@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import CatalogSearch, { type SearchEntry } from "@/components/CatalogSearch";
 import { categories, catalogPath, categoryPath, partPath } from "@/data/catalog";
-import { brands } from "@/data/brands";
+import { brands, modelPath } from "@/data/brands";
+import modelParts from "@/data/model-parts.json";
 import { CatalogNav } from "./_components/CatalogNav";
 
 export const metadata: Metadata = {
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: catalogPath + "/" },
 };
 
+const exampleParts: Record<string, Record<string, string[]>> = modelParts;
 const entries: SearchEntry[] = [
   ...categories.flatMap(category => [
     { label: category.name, href: categoryPath(category) },
@@ -18,10 +20,13 @@ const entries: SearchEntry[] = [
       label: part.name, group: category.name, href: partPath(category, part), keywords: part.examples,
     })),
   ]),
-  ...brands.map(brand => ({
-    label: brand.name, group: "Marka ve modeller", href: `/markalar/${brand.slug}/`,
-    keywords: brand.models.map(model => `${brand.name} ${model}`),
-  })),
+  ...brands.flatMap(brand => [
+    { label: brand.name, group: "Marka", href: `/markalar/${brand.slug}/` },
+    ...brand.models.map(model => ({
+      label: `${brand.name} ${model}`, group: "Model", href: modelPath(brand, model),
+      keywords: exampleParts[brand.slug]?.[model],
+    })),
+  ]),
 ];
 
 export default function CatalogPage() {

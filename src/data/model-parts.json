@@ -1,0 +1,103 @@
+{
+  "mondial": {
+    "Turismo": ["Turismo 50 ECU (18+18 pin)", "Turismo 50 muhafazalı egzoz", "Ön göğüslük iç paneli (Y4MON1056A0123)"],
+    "Wing": ["Kaporta seti", "Wing 50 elektrik tesisatı", "Wing 50 ön jant (12 inç)", "Wing 50 dijital kilometre saati"],
+    "Drift L": ["Drift L 125 egzoz", "Drift L 125 benzin deposu", "Alüminyum arka jant", "Gaz kelebeği gövdesi"],
+    "MH Drift": ["MH Drift 125 arka amortisör", "Subaplı silindir kapağı", "Benzin deposu", "Ön amortisör takımı"],
+    "Z-One Serisi": ["Z-One benzin deposu", "Z-One S 180 dijital gösterge", "Z-One 150 4V ön jant (17 inç)", "Z-One S krank (15 pim)"],
+    "Revival": ["Kaporta seti", "Revival 50 krank (13 pim)", "Ön amortisör takımı", "Revival 50 şanzıman"],
+    "Ritmica": ["Ritmica 100 ECU (33 pin)", "Gidon elektrik tesisatı", "Ön fren sistemi", "CBS fren hidrolik pompası"],
+    "Fury": ["Fury 110i krank (13 pim)", "Enjeksiyonlu gaz otomatiği", "Fury 110 emme manifoldu ve enjektör", "Fury 110 benzin pompası"],
+    "KH": ["KH 100 kaporta seti", "KH 100 silindir (50 mm, 13 pim)", "KH 100 şanzıman dişli seti", "KH 100 ön far"],
+    "SFC": ["SFC 100 kaporta seti (12 parça)", "SFC 50 ECU", "SFC Mini CDI", "SFC 100 ön fren sistemi"],
+    "AGK": ["AGK 125 kilometre teli (vitesli model)"],
+    "UAG": ["UAG 100 ön jant (1,40 × 18, büyük kampana)", "UAG 100i enjeksiyonlu benzin deposu"],
+    "X-Treme Maxx": ["Ön jant (21 inç)", "Krank (15 pim)", "Ön fren sistemi", "Depo altı yan kapak takımı"],
+    "Loyal": ["Loyal 100 manyeto (7+1)", "Loyal 50i ön far", "Loyal 100 egzoz bağlantı braketi", "Loyal 50i sele"],
+    "Mash": ["Mash 125 benzin pompası", "Mash 125 silindir (52,40 mm, 15 pim)", "Mash 125 yan kapak seti", "Mash 150 arka stop"],
+    "MG Superboy": ["MG Superboy 100i gaz kelebeği", "Musluklu benzin deposu", "MG Superboy 100i elektronik kilometre saati"],
+    "BeeStreet": ["BeeStreet 50 alt platin", "BeeStreet 50 ön far", "Yan kapak seti", "Sensör tesisatı"],
+    "KT": ["KT 125 silindir ve subaplı üst kapak seti", "KT 125 alüminyum arka jant (16 inç)", "Nikelajlı egzoz takımı", "Ön amortisör takımı"],
+    "Lavinia": ["Lavinia 125 dijital kilometre saati", "Lavinia 125 benzin pompası", "Arka stop", "Ön çamurluk"],
+    "NT Turkuaz": ["NT 100 sol karter kapağı", "Sele altı bagaj", "Elektrik tesisatı", "Üst disk fren merkezi"],
+    "MR Vulture": ["MR 150 alüminyum ön jant (18 inç)", "Kontak kilit seti", "Furş üst platin", "LED arka stop"],
+    "HS": ["HS 150 stop ve arka çamurluk", "Arka varyatör", "Subaplı silindir kapağı", "Silindir (57,40 mm, 15 pim)"],
+    "RS": ["150 cc scooter silindir üst kapağı", "150 cc scooter marş motoru", "150 cc scooter karbüratörü", "Bando kayış (835 × 20 × 30)"],
+    "RT": ["RT 100 portbagaj", "RT 100 yan kapak seti", "Gidon", "Sol arka basamak"],
+    "ZNU": ["Alüminyum arka jant (10 inç)", "ZNU 125 ön panel", "ZNU 50 ön fren sistemi", "ZNU 50 sele"],
+    "ZNX": ["ZNX 150 sele", "ZNX 150 benzin deposu", "ZNX 150 hava filtresi", "ZNX 150 ön far"],
+    "Eagle": ["Eagle 50 arka stop", "Kilometre saati", "Benzin deposu", "Sekizli statör"],
+    "TAB": ["TAB 50 ön amortisör", "Elektrik tesisatı", "Sağ kumanda", "Üst disk fren merkezi"],
+    "Hyena": ["Hyena 100 ön amortisör", "Sol arka sinyal", "Sağ far kulağı", "Debriyaj mil yatağı"]
+  },
+  "kuba": {
+    "TK 03": ["Benzin deposu", "Ön amortisör takımı", "Ön jant (1,60 × 18)", "Sele"],
+    "Ege": ["Kaporta seti (19 parça)", "Ege 50 egzoz", "Ön sinyal takımı", "Kilometre saati"],
+    "Bluebird": ["Bluebird 50 alüminyum arka jant (2,15 × 10)", "Ön amortisör takımı", "Ön çamurluk", "Arka stop"],
+    "Blueberry": ["Blueberry 50 egzoz", "Ön çamurluk", "Blueberry 50 statör (6+2)", "Arka fren teli"],
+    "CG": ["CG 200 cc komple motor", "CG 150 subaplı silindir kapağı", "CG 125 geniş arka jant", "CG 125 ön ve arka jant takımı"],
+    "Çıta": ["Silindir (65,50 mm, 13 perno)", "Dijital kilometre saati", "Çift akü beslemeli elektrik tesisatı", "Arka çamurluk"],
+    "Space": ["Space Max kaporta seti", "Space 50 orta sehpa", "Space 50 subap takımı", "Kilometre redüktörü"],
+    "Twister": ["Twister 50 hava filtresi", "50 cc statör (6+2)", "Regülatör", "Benzin şamandırası"],
+    "Trendy": ["Trendy 50 egzoz", "Ön jant", "Debriyaj kapağı", "Trendy 50 elektrik tesisatı"],
+    "Fighter": ["Fighter krank (80 cc)", "Fighter 50 conta takımı", "Fighter 50 kilometre redüktörü", "Benzin şamandırası"],
+    "Valentino": ["50 cc scooter arka varyatörü", "50 cc scooter statörü", "50 cc marş pinyon dişlisi", "50–80 cc scooter külbütörü"],
+    "City Go": ["50 cc scooter arka varyatörü", "50 cc scooter karbüratörü (18 mm)", "50 cc scooter statörü", "50 cc marş pinyon dişlisi"],
+    "Newton": ["50 cc scooter arka varyatörü", "50 cc marş pinyon dişlisi", "Monero kayış (669 × 18 × 30)", "Dış bobin ve buji başlığı"],
+    "VN50 Pro": ["Orta sehpa", "50 cc scooter arka varyatörü", "Monero kayış (669 × 18 × 30)", "Çift soketli scooter CDI (4+2)"],
+    "Dragon": ["Dragon 50 statör", "CUB arka kampana ve balata", "CUB vites mili", "CUB keçe takımı (6 parça)"]
+  },
+  "rks": {
+    "125 R": ["Benzin deposu", "İnce susturuculu egzoz", "Gaz kelebeği (24 pin)", "Ön jant (1,60 × 18)"],
+    "Sniper": ["Sinyal paneli", "Sniper 100 far paneli", "Statör", "Orta basamak ve yan sehpa"],
+    "Spontini": ["Spontini 110 kaporta seti (20 parça)", "Sağ motor bloğu", "Elektrik tesisatı", "Arka varyatör"],
+    "Blazer": ["Blazer XR kaporta seti", "Körüklü ön amortisör (30 mm)", "Blazer XR ön far grenajı", "Blazer XR marşpiyel takımı"],
+    "Newlight": ["Kaporta seti", "Elektrik tesisatı", "Arka jant (MT 3,50-13)", "Ön amortisör takımı"],
+    "Azure": ["Azure 50 marş otomatiği", "Silindir (50,00 mm)", "Marş pedalı", "Kilometre teli"],
+    "Bitter": ["50 cc scooter arka varyatörü", "50 cc marş pinyon dişlisi", "Çift soketli scooter CDI (4+2)", "50 cc yarım ay marş mili"],
+    "Siesta": ["Dört pinli far beyni", "50 cc scooter arka varyatörü", "50 cc scooter statörü", "80 cc tırnaklı subap takımı"],
+    "Rico": ["50 cc scooter arka varyatörü", "50 cc arka debriyaj balatası", "50 cc scooter statörü", "50 cc marş pinyon dişlisi"],
+    "Pollo": ["Pollo 50 alt platin", "50 cc scooter arka varyatörü", "50 cc scooter statörü", "80 cc scooter silindiri"],
+    "Bolero": ["Alt platin", "50 cc scooter arka varyatörü", "50 cc scooter statörü", "50 cc marş pinyon dişlisi"],
+    "Dark Blue": ["50 cc scooter arka varyatörü", "50 cc scooter statörü", "80 cc tırnaklı subap takımı", "Monero kayış (669 × 18 × 30)"]
+  },
+  "tvs": {
+    "Jupiter": ["Jupiter 125 egzoz (KL050130)", "Gaz kelebeği gövdesi (KL040360, yazılımsız)", "CDI kontrol ünitesi (KL060060)", "Arka varyatör (K2070270)"],
+    "Wego": ["Wego 110 kampanalı ön amortisör (K61008007D)", "Alt platin (K6100270)", "Manyeto (KA060030)", "Wego 110 arka amortisör (K6090640)"],
+    "Ntorq": ["Ntorq 125 kilometre saati (K2160380)", "Arka jant (K2110070)", "Motor beyni (K6060549)", "Silindir kapağı (K2010290)"],
+    "Apache RTR": ["RTR 200 egzoz (NF050140)", "Euro 5 regülatör (NF160500)", "2024–2026 elektrik tesisatı (NF160860)", "Gaz kelebeği gövdesi (NF040160)"],
+    "Raider": ["Raider 125 ön amortisör ve maşa (N6100850)", "Benzin pompası (NF140170)", "Boş silindir kapağı (N8011200)", "Arka jant (N9112770)"]
+  },
+  "bajaj": {
+    "Dominar": ["Dominar 400 ABS ön fren diski (JF131817)", "Dominar 250 ön çatal maşa (JF121069)", "Dominar 400 silindir ve piston (36JF0196)", "Dominar 400 enjektör (JY611000)"],
+    "Pulsar NS 200": ["Ön jant (JL131004)", "2021–2023 silindir üst kapağı (36DT0081)", "Kilometre saati (JL402414)", "Sağ ön amortisör (JL121006)"],
+    "Pulsar RS 200": ["Alt far çerçevesi (52DT1125)", "Ön fren diski (DT131802)", "Marş motoru (JL351600)", "Ön amortisör mili (DT151040)"],
+    "Pulsar N 250": ["Silindir seti (36JR0072)", "Zincir dişli seti (36JR0033)", "Statör (PD351022)", "Regülatör (JF402006)"],
+    "Pulsar F 250": ["Üst platin (56JR9XY9)", "Sağ ayna (JR231601)", "Statör (PD351022)", "Marş motoru (PD351611)"]
+  },
+  "honda": {
+    "PCX": ["PCX 125 ön far (2025–2026, K1Y)", "Silindir (2020–2024)", "Kaporta seti (2020–2024)", "PCX 125 ön far (2021–2024, K1Z)"],
+    "Dio": ["Kaporta seti", "Arka jant (185-14)", "Dio 110 ön jant (185-14)"],
+    "Spacy": ["Spacy Alpha statör", "Spacy sol karter", "Spacy sağ karter", "Spacy Alpha arka debriyaj"],
+    "CBF": ["CBF 150 egzoz (yeni model)", "Ön amortisör takımı", "CBF 150 karbüratör (yeni model)", "CBF 150 subaplı silindir kapağı"],
+    "Activa": ["Activa S kaporta seti (yeni model)", "Activa S sol karter", "Activa S elektrik tesisatı (yeni model)", "Activa S sağ karter"],
+    "Beat": ["Fren balatası", "Michelin kayış (721 × 18,5 × 30)", "Mitsuboshi kayış (721 × 18,5 × 30)"],
+    "Fizy": ["Fizy 125 krank (15 pim)", "Arka jant", "Egzoz", "Ön far"],
+    "Dylan": ["Varyatör kayışı (906-22,5-30-10)", "Varyatör kayışı (S19-012, 906-22,5-30-10)"],
+    "CG Serisi": ["CG 150 cc balansörlü motor", "Ön ve arka jant takımı", "Dizili ön jant", "CG 200 cc silindir üst kapağı"],
+    "Titan": ["Titan ES ön disk fren balatası (ASK)"]
+  },
+  "yamaha": {
+    "YBR": ["Alüminyum arka jant (1,85 × 18)", "YBR-K alüminyum ön jant (1,85 × 18)", "2004 ön amortisör takımı", "Zincir dişli seti (14/45 diş, 428H, 118 bakla)"],
+    "Crypton": ["Crypton CUB R marş motoru", "C8 CDI (6 pin)", "Crypton CUB C8 eksantrik mili", "Yağ pompası (34 diş)"],
+    "BWS": ["BWS 100 arka varyatör", "BWS 100 karbüratör", "BWS 100 silindir (52 mm, 14 pim)", "BWS 100 marş motoru"],
+    "Cygnus": ["Cygnus L sele", "Cygnus X Bando kayış (S19-005)", "Cygnus L Movendis kayış (HPe 17717-28)"]
+  },
+  "arora": {
+    "Kasırga": ["AR 50 Kasırga tamponlu arka basamak takımı", "Sağ ve sol rüzgarlık takımı", "AR 50 Kasırga krank", "Regülatör (MT601A-007)"],
+    "Cappucino": ["Kaporta seti", "Cappucino 50 elektrik tesisatı", "Cappucino 50 gaz kelebeği", "Arka jant"],
+    "Special Alfa": ["Regülatör", "Buji başlığı", "Arka varyatör", "Marş motoru"],
+    "Quantum": ["Arora Quantum 50 için listelenen Kuba Fighter krank (80 cc)"],
+    "Freedom": ["Freedom 125 silindir", "Freedom 125 regülatör", "Freedom 50 conta takımı", "Freedom 125 marş pedalı"]
+  }
+}

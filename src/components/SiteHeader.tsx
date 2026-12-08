@@ -47,7 +47,7 @@ export default function SiteHeader() {
         <nav className="desktop-nav" aria-label="Ana menü">{navItems()}</nav>
         <div className="header-actions">
           <button type="button" className="search-trigger" onClick={openSearch} aria-label="Katalogda parça ara" aria-haspopup="dialog"><Search size={21} /></button>
-          <Link prefetch={false} className="button red header-contact" href="/iletisim/"><Headset size={17} aria-hidden="true" /> İletişim</Link>
+          <Link prefetch={false} className="button primary header-contact" href="/iletisim/"><Headset size={17} aria-hidden="true" /> İletişim</Link>
           <button type="button" className="menu-trigger" aria-controls="mobile-navigation" aria-expanded={menuOpen} aria-label={menuOpen ? "Menüyü kapat" : "Menüyü aç"} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function SiteHeader() {
           <form action="/motosiklet-yedek-parca/" method="get" className="search-form" role="search">
             <label htmlFor="header-query">Parça adı, kategori veya parça kodu</label>
             <div><input id="header-query" ref={searchInput} type="search" name="q" placeholder="Örn. fren diski" maxLength={120} required />
-              <button type="submit" className="button red"><Search size={17} /> Ara</button></div>
+              <button type="submit" className="button primary"><Search size={17} /> Ara</button></div>
           </form>
         </div>
       </dialog>

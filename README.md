@@ -24,4 +24,4 @@ Canonical adresleri ve site haritası varsayılan olarak `https://efemotoryedekp
 
 ## İçerik
 
-Parça grupları, açıklamalar ve arama örnekleri `src/data/catalog.ts` dosyasında, markalar ve modeller `src/data/brands.ts` dosyasında, telefon ve WhatsApp bilgileri `src/data/business.ts` dosyasında tutulur. Katalog ve marka sayfaları ile site haritası bu verilerden oluşturulur.
+Parça grupları ve açıklamaları `src/data/catalog.ts` dosyasındadır. Ana sayfadaki seçici, markaları ve modelleri `src/data/brands.ts` dosyasından okur. Model sayfalarında gösterilen örnek parçalar `src/data/model-parts.json` dosyasında marka kodu ve model adına göre düzenlenir. Telefon ve WhatsApp bilgileri `src/data/business.ts` dosyasındadır. Katalog, marka ve model sayfaları ile site haritası bu verilerden oluşturulur.

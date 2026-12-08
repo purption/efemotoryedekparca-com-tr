@@ -38,12 +38,18 @@ export default function CatalogSearch({ entries, children }: { entries: SearchEn
   const [query, setQuery] = useState("");
   const searchWords = tokens(query).filter(word => !["yedek", "parca", "parcalari", "motosiklet"].includes(word));
   const searching = query.trim().length > 0;
-  const results = searching ? entries.flatMap(entry => {
+  const nameMatches: { entry: SearchEntry; context: string }[] = [];
+  const exampleMatches: typeof nameMatches = [];
+  for (const entry of searching ? entries : []) {
     const name = [entry.label, entry.group].join(" ");
-    if (matches(name, searchWords)) return [{ entry, context: entry.group || "Parça grubu" }];
-    const example = entry.keywords?.find(term => matches(name + " " + term, searchWords));
-    return example ? [{ entry, context: example }] : [];
-  }) : [];
+    if (matches(name, searchWords)) {
+      nameMatches.push({ entry, context: entry.group || "Parça grubu" });
+    } else {
+      const example = entry.keywords?.find(term => matches(name + " " + term, searchWords));
+      if (example) exampleMatches.push({ entry, context: example });
+    }
+  }
+  const results = [...nameMatches, ...exampleMatches];
 
   function updateQuery(value: string) {
     setQuery(value);

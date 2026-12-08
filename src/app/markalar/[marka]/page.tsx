@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { brands } from "../../../data/brands";
+import { brands, modelPath } from "../../../data/brands";
 import { whatsappMessageUrl } from "../../../data/business";
 import "../../company.css";
 
@@ -44,7 +44,7 @@ export default async function BrandPage({ params }: BrandPageProps) {
         <header className="company-heading brand-heading">
           <div>
             <h1>{brand.name} yedek parça</h1>
-            <p>Modelinizi seçerek aradığınız parçayı WhatsApp üzerinden sorun. Üretim yılını ve varsa parça kodunu mesajınıza ekleyebilirsiniz.</p>
+            <p>Modelinizi seçip yedek parça sayfasını açın veya listeden doğrudan ekibimize ulaşın.</p>
           </div>
           <div className="brand-heading-logo">
             <Image src={`/brands/${brand.slug}.webp`} alt="" width={180} height={92} />
@@ -55,11 +55,15 @@ export default async function BrandPage({ params }: BrandPageProps) {
           <ul className="brand-models">
             {models.map((model) => (
               <li key={model}>
+                <a className="brand-model-link" href={modelPath(brand, model)} aria-label={`${brand.name} ${model} yedek parçaları`}>
+                  <strong>{model}</strong>
+                </a>
                 <a
+                  className="brand-model-enquiry"
                   href={whatsappMessageUrl(`Merhaba, ${brand.name} ${model} için yedek parça hakkında bilgi almak istiyorum.`)}
                   aria-label={`${brand.name} ${model} için WhatsApp’tan parça sor`}
                 >
-                  <strong>{model}</strong><span>WhatsApp’tan sor</span>
+                  WhatsApp’tan sor
                 </a>
               </li>
             ))}

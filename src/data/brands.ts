@@ -4,6 +4,20 @@ export type Brand = {
   models: string[];
 };
 
+export function modelSlug(model: string) {
+  return model
+    .toLocaleLowerCase("tr")
+    .replaceAll("ı", "i")
+    .normalize("NFKD")
+    .replace(/\p{Mark}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function modelPath(brand: Brand, model: string) {
+  return `/markalar/${brand.slug}/${modelSlug(model)}/`;
+}
+
 // Model and series names follow the brand menu at https://efemotoryedekparca.com/.
 export const brands: Brand[] = [
   {
