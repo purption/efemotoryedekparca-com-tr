@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
+    "postbuild": "node scripts/export-segments.mjs",
     "start": "serve out",
     "preview": "serve out",
     "typecheck": "tsc --noEmit"

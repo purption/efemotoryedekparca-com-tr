@@ -29,17 +29,17 @@ export default function Home() {
           <h1 id="hero-title">MOTOSİKLET<br /><em>YEDEK PARÇA</em></h1>
           <p>Motor aksamından fren sistemlerine, motosikletiniz için aradığınız parçayı katalogda bulun.</p>
           <div className="hero-actions">
-            <Link className="button red" href={catalogPath + "/"}><LayoutGrid size={18} />Kataloğu incele</Link>
-            <Link className="button glass" href="/iletisim/"><MessageCircle size={18} />Parça danışın</Link>
+            <Link prefetch={false} className="button red" href={catalogPath + "/"}><LayoutGrid size={18} />Kataloğu incele</Link>
+            <Link prefetch={false} className="button glass" href="/iletisim/"><MessageCircle size={18} />Parça danışın</Link>
           </div>
         </div>
       </div>
     </section>
     <section className="brand-rail" aria-label="Markaya göre yedek parça">
       <div className="shell rail-inner">
-        <Link href="/markalar/" className="rail-label">Katalogdaki<br /><strong>markalar</strong></Link>
+        <Link prefetch={false} href="/markalar/" className="rail-label">Katalogdaki<br /><strong>markalar</strong></Link>
         <div className="rail-logos">{featuredBrands.map(([slug, name]) =>
-          <Link key={slug} href={"/markalar/" + slug + "/"} aria-label={name + " yedek parça"}>
+          <Link prefetch={false} key={slug} href={"/markalar/" + slug + "/"} aria-label={name + " yedek parça"}>
             <img src={"/brands/" + slug + ".webp"} alt={name} width="110" height="32" className={"rail-logo logo-" + slug} />
           </Link>
         )}</div>
@@ -50,9 +50,9 @@ export default function Home() {
         <div className="section-heading"><div>
           <div className="kicker"><i aria-hidden="true" /> PARÇA KATALOĞU</div>
           <h2 id="category-title">Parça kategorileri</h2>
-        </div><Link className="text-action" href={catalogPath + "/"}>Tüm kategoriler <ChevronRight size={17} /></Link></div>
+        </div><Link prefetch={false} className="text-action" href={catalogPath + "/"}>Tüm kategoriler <ChevronRight size={17} /></Link></div>
         <div className="featured-categories">
-          {categories.slice(0, 4).map((category, i) => <Link className="category-card" key={category.slug} href={categoryPath(category)}>
+          {categories.slice(0, 4).map((category, i) => <Link prefetch={false} className="category-card" key={category.slug} href={categoryPath(category)}>
             <div className="category-picture"><img src={category.image} width="640" height="480" loading="lazy" alt="" /></div>
             <div className="category-caption"><h3>{category.name}</h3><p>{cardDescriptions[i]}</p></div>
           </Link>)}
