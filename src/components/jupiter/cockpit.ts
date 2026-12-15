@@ -160,7 +160,7 @@ function instrumentTexture() {
   return texture;
 }
 
-function controls(assembly: Assembly, f: Finishes) {
+export function controls(assembly: Assembly, f: Finishes, withMirrors = true) {
   const electronics = inSystem(assembly, "electrical");
   const brake = inSystem(assembly, "runningGear");
   const mirrors = inSystem(assembly, "body");
@@ -213,6 +213,7 @@ function controls(assembly: Assembly, f: Finishes) {
     rod(pin,f.darkAlloy,[.23,1.009,zd(.189)],[.23,1.013,zd(.189)],.006,.006,6);
     const cable=electronics(sideName+" gidon kumanda kablosu",[-.09,.106,zd(.27)],2);
     tube(cable,f.black,[[.217,.991,zd(.2)],[.213,.971,zd(.196)],[.247,.95,zd(.106)],[.281,.916,zd(.044)],[.272,.854,zd(.037)]],.0033,8);
+    if (!withMirrors) continue;
     const mirrorArm=mirrors(sideName+" ayna sapı",[.04,.49,zd(.4)],1);
     const arm:Point[]=[[.257,1.075,zd(.151)],[.252,1.127,zd(.159)],
       [.244,1.152,zd(.174)],[.218,1.174,zd(.231)],[.197,1.20,zd(.273)]];

@@ -112,7 +112,7 @@ function coverMark(group:T.Group,finish:T.Material) {
   }
 }
 
-export function buildTransmissionCover(assembly:MakeAssembly,f:Finishes) {
+export function buildTransmissionCover(assembly:MakeAssembly,f:Finishes,showTvsMark = true) {
   const cap=assembly("Varyatör dış kapağı",[-.24,.07,-.80],1);
   const casting=f.darkAlloy.clone();
   casting.color.setHex(0x24272a);casting.metalness=.64;casting.roughness=.59;
@@ -136,7 +136,7 @@ export function buildTransmissionCover(assembly:MakeAssembly,f:Finishes) {
     }
     tube(cap,casting,rim,scale===1?.00165:.00075,6,true);
   }
-  coverMark(cap,f.alloy);
+  if (showTvsMark) coverMark(cap,f.alloy);
   const screws:[number,number][]=[[-.698,.206],[-.658,.174],[-.546,.195],[-.429,.230],
     [-.314,.264],[-.299,.327],[-.352,.353],[-.49,.321],[-.638,.293]];
   for(const [i,[x,y]] of screws.entries()){

@@ -1,0 +1,125 @@
+.brand-catalog, .brand-directory {
+  padding-block: clamp(2rem, 4vw, 4.5rem) clamp(3rem, 6vw, 6rem);
+}
+.catalog-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 3vw, 3rem);
+}
+.catalog-heading h1, .brand-directory h1 {
+  margin: 0;
+  font: 700 clamp(3.5rem, 6vw, 6rem)/.98 var(--display);
+  letter-spacing: -.035em;
+}
+.catalog-heading p {
+  margin: 0 0 .2rem;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  color: #405365;
+  line-height: 1.35;
+}
+.catalog-heading svg { flex-shrink: 0; color: var(--accent); }
+.brand-directory a { display: block; padding-block: .35rem; color: var(--accent); }
+
+.back-to-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 2.6rem;
+  font-weight: 600;
+  color: #dceffd;
+}
+.back-to-brand:hover { color: white; text-decoration: underline; text-underline-offset: .3rem; }
+.model-workshop h1 {
+  display: block;
+  margin: .7rem 0 1.4rem;
+  color: white;
+  font: 700 clamp(3rem, min(6.4vw, 10.5svh), 6rem)/.98 var(--display);
+  text-transform: none;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.model-workshop h1::before { content: none; }
+.model-workshop h1 span { display: inline-block; max-width: 100%; }
+.workshop-hint {
+  display: flex;
+  gap: .6rem;
+  margin: 0 0 1.6rem;
+  color: #e2ebf2;
+  font-size: clamp(.94rem, 1.15vw, 1.1rem);
+}
+.workshop-hint svg { flex: none; margin-top: .18rem; color: #8cd3ff; }
+.workshop-hint .with-touch { display: none; }
+@media (pointer: coarse) {
+  .workshop-hint .with-touch { display: inline; }
+  .workshop-hint .with-mouse { display: none; }
+}
+.model-workshop:has([data-fallback="true"]) .workshop-hint { display: none; }
+.model-workshop:has([data-fallback="true"] .catalog-poster) { background: white; }
+.model-workshop:has([data-fallback="true"] .catalog-poster)::before { background: none; }
+.model-workshop:has([data-fallback="true"] .catalog-poster) :is(h1, .back-to-brand) { color: var(--ink); }
+.model-workshop .hero-store { background: #036cb2; color: #fff; }
+.model-workshop .hero-store:is(:hover, :focus-visible) { background: #087dc9; }
+.model-workshop .model-switch {
+  min-height: auto;
+  padding: 0;
+  gap: 0;
+  border: none;
+  color: #fff;
+  background: rgb(7 22 37 / .84);
+}
+.model-switch a { display: grid; place-items: center; width: 3rem; height: 3rem; }
+.model-switch a:is(:hover, :focus-visible) { background: #0767b0; }
+.model-switch > span {
+  display: block;
+  min-width: 4.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.2;
+  border-inline: 1px solid #627687;
+}
+.model-workshop .catalog-poster {
+  top: 50%;
+  width: min(calc(92% * var(--jupiter-room)), 27rem);
+  height: min(95%, 27rem);
+  transform: translate(-50%, -50%);
+}
+.model-workshop [data-fallback="false"] .catalog-poster { visibility: hidden; }
+.model-workshop .jupiter-viewer[data-ready="false"][data-fallback="false"]:has(.catalog-poster) .jupiter-viewer-stage::after {
+  content: "3B model hazırlanıyor…";
+  position: absolute;
+  top: 50%;
+  left: calc(100% * var(--jupiter-center));
+  padding: .5rem .85rem;
+  background: #081521cf;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 710px) {
+  .catalog-heading { flex-direction: column; align-items: flex-start; gap: .75rem; margin-bottom: 1.5rem; }
+  .catalog-heading p { font-size: .93rem; }
+}
+@media (max-width: 459px), (max-width: 1100px) and (orientation: portrait) {
+  .model-workshop .hero-inner {
+    height: calc(100svh - var(--masthead-row-height) - 1px);
+    min-height: 28rem;
+    max-height: calc(120vw + 17rem);
+  }
+  .model-workshop .hero-copy { width: auto; }
+  .model-workshop h1 { font-size: clamp(2.25rem, 9.5vw, 4.4rem); margin: .28rem 0 .7rem; }
+  .workshop-hint { font-size: .9rem; margin: 0 0 1rem; line-height: 1.35; }
+  .model-workshop .hero-store { min-height: 2.7rem; padding: .55rem .95rem; }
+  .model-workshop .model-switch { justify-self: center; }
+  .model-switch a { height: 2.75rem; }
+}
+@media (max-height: 640px) {
+  .workshop-hint { display: none; }
+  .model-workshop h1 { margin: .2rem 0 .65rem; font-size: clamp(1.85rem, 5vw, 3rem); }
+  .back-to-brand { min-height: 2rem; font-size: .91rem; }
+  .model-workshop .hero-store { min-height: 2.5rem; padding: .45rem .7rem; font-size: .9rem; }
+}

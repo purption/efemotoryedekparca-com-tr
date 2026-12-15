@@ -200,7 +200,7 @@ function exhaustAndMudguard(assembly:MakeAssembly,f:Finishes) {
     [.488,-.838,-.785,.079],[.534,-.814,-.737,.099],[.566,-.760,-.633,.090]],.52),f.black);
 }
 
-export function buildChassis(assembly:MakeAssembly,f:Finishes) {
+export function buildChassis(assembly:MakeAssembly,f:Finishes,showTvsMark = true) {
   const engine = inSystem(assembly, "engine");
   const suspension = inSystem(assembly, "runningGear");
   frameAndStands(assembly,f);
@@ -209,5 +209,5 @@ export function buildChassis(assembly:MakeAssembly,f:Finishes) {
   rearShock(suspension,f);
   exhaustAndMudguard(engine,f);
   buildEngine(engine,f);
-  buildTransmission(engine,f);
+  buildTransmission(engine,f,showTvsMark);
 }

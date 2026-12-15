@@ -26,70 +26,12 @@
 .catalog-hub p { margin: 0; color: var(--hub-muted); }
 .catalog-hub ul { padding: 0; margin: 0; list-style: none; }
 .catalog-hub a:focus-visible { outline-offset: 2px; }
-.hub-brand-intro p,
 .hub-parts-intro p {
   max-width: 29rem;
   font-size: clamp(1.07rem, 1.45vw, 1.24rem);
   line-height: 1.5;
 }
 
-.hub-brand-intro {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  align-items: stretch;
-  background: #edf2f5;
-}
-
-.hub-brand-copy {
-  align-self: center;
-  padding: clamp(2rem, 4vw, 4.5rem);
-}
-
-.hub-brand-copy p { margin-top: 1.15rem; max-width: 26rem; }
-.hub-editorial-photo { display: block; overflow: hidden; min-height: 17rem; }
-.hub-editorial-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 76% 52%;
-}
-
-.catalog-hub .hub-brand-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: clamp(2rem, 3.5vw, 3.5rem);
-  border-top: 1px solid var(--hub-line);
-  border-left: 1px solid var(--hub-line);
-}
-
-.hub-brand-grid li {
-  border-right: 1px solid var(--hub-line);
-  border-bottom: 1px solid var(--hub-line);
-  scroll-margin-top: 6rem;
-}
-
-.hub-brand-card {
-  display: flex;
-  height: 100%;
-  flex-direction: column;
-  padding: clamp(1rem, 2vw, 1.9rem);
-  transition: background .18s;
-}
-
-.hub-brand-card:hover,
-.hub-brand-grid li:target .hub-brand-card { background: #eef5f9; }
-.hub-brand-grid li:target { box-shadow: inset 0 -3px 0 var(--hub-blue); }
-
-.hub-brand-logo {
-  display: grid;
-  place-items: center;
-  flex: 1;
-  min-height: clamp(5.4rem, 8.35vw, 7.7rem);
-  padding-bottom: 1rem;
-}
-
-.hub-brand-logo img { width: min(77%, 10.75rem); height: 3.25rem; object-fit: contain; }
-.hub-brand-grid #honda img { height: 3.8rem; }
 .hub-card-caption {
   display: flex;
   justify-content: space-between;
@@ -158,17 +100,10 @@
 .hub-collection-list p { font-size: .98rem; }
 
 @media (max-width: 900px) {
-  .hub-brand-intro { grid-template-columns: 1fr 1.1fr; }
-  .hub-editorial-photo { min-height: 14.25rem; }
   .catalog-hub .hub-feature-grid, .catalog-hub .hub-collection-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 680px) {
-  .hub-brand-intro { grid-template-columns: 1fr; }
-  .hub-brand-copy { padding: 1.6rem; }
-  .hub-editorial-photo { height: clamp(8.5rem, 37vw, 14rem); min-height: 0; }
-  .hub-editorial-photo img { object-position: center 48%; }
-  .catalog-hub .hub-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-parts-intro { display: block; }
   .hub-parts-intro p { margin-top: 1rem; }
   .hub-part-photo img { aspect-ratio: 1.25; }
@@ -176,9 +111,6 @@
 
 @media (max-width: 490px) {
   .catalog-hub { padding-top: 1.75rem; }
-  .hub-brand-logo { min-height: 4.65rem; }
-  .hub-brand-logo img { height: 2.7rem; }
-  .hub-brand-grid #honda img { height: 3rem; }
   .hub-feature-card .hub-card-caption { align-items: flex-start; }
   .hub-card-caption svg { width: 1rem; }
   .hub-feature-card h2 { font-size: 1.5rem; }
@@ -188,5 +120,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub-brand-card, .hub-part-photo img, .hub-card-caption svg, .hub-collection-list svg { transition: none; }
+  .hub-part-photo img, .hub-card-caption svg, .hub-collection-list svg { transition: none; }
 }

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { createJupiterModel } from "./model";
+import { buildJupiter, createVehicleModel, type VehicleBuilder } from "./model";
 import { closeEnd, closeStart, holdRemaining, loopDuration, scanDuration, scanStart, stageProgress } from "./inspection-timeline";
 import { inspectionDirection as viewDirection, layoutInspection, systems, type InspectionPart, type InspectionViewport } from "./disassembly";
 import { prepareModel, type PoseEnvelope } from "./viewer-batches";
@@ -186,6 +186,7 @@ export function createJupiterViewer(
   studioData: ArrayBuffer | null,
   opticsAtlas?: HTMLImageElement,
   brandDecal?: HTMLImageElement,
+  builder: VehicleBuilder = buildJupiter,
 ): JupiterControls | null {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   if (!context) return null;
@@ -225,8 +226,8 @@ export function createJupiterViewer(
   try {
     renderer.setClearColor(0, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = 1.10;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = .93;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.shadowMap.autoUpdate = false;
@@ -240,7 +241,7 @@ export function createJupiterViewer(
     scene.environmentIntensity = .92;
     scene.environmentRotation.y = -.36;
     scene.add(pivot);
-    const { root, parts } = createJupiterModel(opticsAtlas, brandDecal);
+    const { root, parts } = createVehicleModel(builder, opticsAtlas, brandDecal);
     pivot.add(root);
     const weights = { value: new Float32Array(systems.length) };
     const joining = { value: 0 };
@@ -267,11 +268,12 @@ export function createJupiterViewer(
       pivot.add(contact);
       const tyreShadow = contact.material.clone();
       fadeShadowEdges(tyreShadow, viewport, true);
-      for (const axleX of [-.6375, .6375]) {
+      const wheels = parts.filter(part => part.system === "runningGear" && part.name.endsWith("yol lastiği"));
+      for (const { center } of wheels) {
         const footprint = new THREE.Mesh(contact.geometry, tyreShadow);
         footprint.rotation.x = -Math.PI / 2;
         footprint.scale.set(.41 / 2.24, .19 / .81, 1);
-        footprint.position.set(axleX, groundY + .0004, 0);
+        footprint.position.set(center.x, groundY + .0004, center.z);
         pivot.add(footprint);
         tyres.push(footprint);
       }

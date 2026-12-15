@@ -71,7 +71,7 @@ export function createFinishes(opticsAtlas?: HTMLImageElement, brandDecal?: HTML
     color: 0x1d1e20, roughness: .78, roughnessMap: grain, bumpMap: grain, bumpScale: .00065,
     sheen: .28, sheenRoughness: .83, sheenColor: 0x5e5b59, side: T.DoubleSide,
   });
-  const rubber = material(0x19191b, 0, .92);
+  const rubber = material(0x242426, 0, .92);
   rubber.bumpMap = rubber.roughnessMap = grainTexture("rubber");
   rubber.bumpScale = .00041;
   const cast = grainTexture("casting");

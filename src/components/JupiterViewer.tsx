@@ -3,9 +3,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Maximize2, Minimize2 } from "lucide-react";
 import type { JupiterControls } from "./jupiter/viewer";
+import type { Motorcycle } from "@/data/motorcycles";
 import "./jupiter/viewer.css";
 
-export default function JupiterViewer() {
+export default function JupiterViewer({ model }: { model?: Motorcycle }) {
+  const name = model?.name ?? "TVS Jupiter 125 Disc";
+  const variant = model && model.slug !== "tvs-jupiter" ? model : undefined;
   const figureRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -13,6 +16,7 @@ export default function JupiterViewer() {
   const drag = useRef<{ id: number; x: number; y: number; lastX: number; moved: boolean } | null>(null);
   const ignoreClick = useRef(false);
   const [ready, setReady] = useState(false);
+  const [fallback, setFallback] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -41,27 +45,32 @@ export default function JupiterViewer() {
       setExpanded(false);
       if (document.fullscreenElement === figureRef.current) void document.exitFullscreen().catch(() => {});
       setReady(false);
+      setFallback(true);
     }
 
     async function initialize() {
       if (started || !canvas || !stage) return;
       started = true;
       try {
-        if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" })) return;
+        if (!canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" })) {
+          showPoster();
+          return;
+        }
         const image = (src: string) => {
           const asset = new Image();
           asset.src = src;
           return asset.decode().then(() => asset).catch(() => undefined);
         };
-        const [engine, lighting, opticsAtlas, brandDecal] = await Promise.all([
+        const [engine, lighting, opticsAtlas, brandDecal, builder] = await Promise.all([
           import("./jupiter/viewer"),
           fetch("/images/jupiter-studio.hdr", { signal: abort.signal }).then(response => response.ok ? response.arrayBuffer() : null).catch(() => null),
           image("/images/jupiter-optics.webp"),
           image("/images/efe-motor-decal.webp"),
+          variant ? import("./jupiter/catalog-model").then(module => module.catalogBuilder(variant.slug)) : undefined,
         ]);
         if (!active) return;
-        const viewer = engine.createJupiterViewer(canvas, stage, motion.matches, setPlaying, showPoster, lighting, opticsAtlas, brandDecal);
-        if (!viewer) return;
+        const viewer = engine.createJupiterViewer(canvas, stage, motion.matches, setPlaying, showPoster, lighting, opticsAtlas, brandDecal, builder);
+        if (!viewer) return showPoster();
         controlsRef.current = viewer;
         viewer.setVisible(inView && !document.hidden);
         setReady(true);
@@ -101,7 +110,7 @@ export default function JupiterViewer() {
       controlsRef.current?.dispose();
       controlsRef.current = null;
     };
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
     const figure = figureRef.current;
@@ -179,10 +188,10 @@ export default function JupiterViewer() {
   }
 
   return (
-    <figure className="jupiter-viewer" aria-label="TVS Jupiter 125 Disc’in temsili üç boyutlu modeli" data-ready={ready} data-expanded={expanded} ref={figureRef}>
+    <figure className="jupiter-viewer" aria-label={name + (fallback ? " fotoğrafı" : " temsili üç boyutlu modeli")} data-ready={ready} data-fallback={fallback} data-expanded={expanded} ref={figureRef}>
       <div ref={stageRef} className="jupiter-viewer-stage"
         role={ready ? "button" : undefined} tabIndex={ready ? 0 : undefined}
-        aria-label={ready ? `TVS Jupiter 125 Disc animasyonunu ${playing ? "duraklat" : "oynat"}` : undefined}
+        aria-label={ready ? `${name} animasyonunu ${playing ? "duraklat" : "oynat"}` : undefined}
         aria-describedby={ready ? instructionId : undefined}
         title={ready ? `Sürükleyerek döndür, tıklayarak ${playing ? "duraklat" : "oynat"}` : undefined}
         onKeyDown={handleModelKey} onPointerDown={startDrag} onPointerMove={moveDrag}
@@ -192,11 +201,14 @@ export default function JupiterViewer() {
         }}
         onPointerUp={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}
         onPointerCancel={() => { drag.current = null; }}>
-        <img className="jupiter-poster" src="/images/jupiter-125-poster.webp"
+        {variant ? (
+          <img className="jupiter-poster catalog-poster" src={variant.image}
+            width="300" height="300" alt={name} fetchPriority="high" draggable={false} />
+        ) : <img className="jupiter-poster" src="/images/jupiter-125-poster.webp"
           srcSet="/images/jupiter-125-poster-sm.webp 760w, /images/jupiter-125-poster.webp 1100w"
           sizes="(max-width: 760px) 100vw, (max-width: 1100px) and (orientation: portrait) 100vw, (max-width: 1440px) 86vw, 1100px"
           alt="TVS Jupiter 125 Disc scooter’ın temsili modeli, sol ön görünüm"
-          width="1100" height="744" fetchPriority="high" draggable={false} />
+          width="1100" height="744" fetchPriority="high" draggable={false} />}
         <canvas ref={canvasRef} className="jupiter-canvas" aria-hidden="true" />
       </div>
       {ready && <button className="jupiter-fullscreen" type="button"

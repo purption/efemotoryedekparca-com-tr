@@ -162,13 +162,13 @@ function gear(group:T.Group,f:Finishes,center:Point,r:number,teeth:number,width:
   plate(group,f.rotor,center,transverse,shape,width,.0003);
 }
 
-export function buildTransmission(assembly:MakeAssembly,f:Finishes) {
+export function buildTransmission(assembly:MakeAssembly,f:Finishes,showTvsMark = true) {
   const back=assembly("CVT taşıyıcı motor karteri",[-.135,-.065,-.22],2);
   const inner=caseOutline();
   opening(inner,0,0,.024);opening(inner,clutch.x-wheelAxis.x,clutch.y-wheelAxis.y,.018);
   opening(inner,primary.x-wheelAxis.x,primary.y-wheelAxis.y,.023);
   plate(back,f.alloy,at(wheelAxis,-.069),transverse,inner,.018,.002);
-  buildTransmissionCover(assembly,f);
+  buildTransmissionCover(assembly,f,showTvsMark);
   const belt=assembly("Çentikli V kayışı",[-.16,-.24,-.53],2);
   driveBelt(belt,f);
   primaryDrive(assembly,f);
